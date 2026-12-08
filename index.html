@@ -1332,6 +1332,47 @@
       border-radius: 5px 18px 5px 18px;
       box-shadow: 0 0 22px rgba(20, 216, 152, 0.22);
     }
+    .rename-bar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .session-stats-box {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1.5px solid var(--shell-border);
+    }
+    .session-stats-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .session-stat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 11px;
+      border-radius: 4px 12px 4px 12px;
+      background: rgba(9, 11, 22, 0.65);
+      border: 1px solid var(--shell-border);
+      font-size: 12.5px;
+    }
+    .win-mini-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-family: var(--font-tech);
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--gold-dim);
+      border: 1px solid rgba(255, 190, 46, 0.5);
+      color: var(--gold-hi);
+    }
     @media (max-width: 640px) {
       .seg-group.cols-3 { grid-template-columns: 1fr; }
     }
@@ -1457,6 +1498,12 @@
           <button id="btnCopyInvite" class="btn-secondary" type="button">📋 Copy link mời</button>
           <button id="btnLeaveRoom" class="btn-ghost" type="button">Rời phòng</button>
         </div>
+      </div>
+
+      <span class="field-label">Tên hiển thị của bạn trong phòng</span>
+      <div class="rename-bar">
+        <input id="waitingRenameInput" type="text" maxlength="18" placeholder="Nhập tên mới..." autocomplete="off" />
+        <button id="btnWaitingRename" class="btn-secondary" type="button">Đổi tên</button>
       </div>
 
       <span class="field-label">Người chơi trong phòng (<span id="waitingSeatCount">0</span>/5 • cần 3–5 người)</span>
@@ -1622,6 +1669,7 @@
       <div id="gameOverSubtitle" style="font-size: 14px; color: var(--text-muted); margin-bottom: 10px;"></div>
       <div id="standingsList" class="standings-list"></div>
       <div id="highlightsBox" class="highlights-box"></div>
+      <div id="roomSessionStatsBox" class="session-stats-box hidden"></div>
       <div class="modal-actions">
         <button id="btnRematch" class="btn-primary" type="button" style="flex: 1;">Chơi lại ngay</button>
         <span id="gameOverWaitMsg" class="pill hidden" style="flex: 1; justify-content: center;">⏳ Đang chờ chủ phòng...</span>
@@ -1712,6 +1760,7 @@
     // === UI STATE & CONTROLLER ===
     const ALL_PRESET_BOT_NAMES = new Set(Object.values(PERSONALITIES).map(p => p.defaultName));
     const SESSION_KEY = "bet100_online_session";
+    const PLAYER_NAME_KEY = "bet100_player_name";
 
     const state = {
       screen: "lobby", // "lobby" | "waiting" | "game"
@@ -1725,6 +1774,8 @@
       pendingBets: [],
       lastResolution: null,
       endResult: null,
+      lastBetInputKey: "",
+      endModalMinimized: false,
       // Online state
       onlineRoom: null,
       mySeatId: null,
@@ -1931,11 +1982,19 @@
         hasLocked: s.hasLocked,
         coins: s.coins,
         score: s.score,
-        history: s.history || []
+        history: s.history || [],
+        sessionStats: s.sessionStats || null
       }));
       state.currentTurnIdx = Math.max(0, state.players.findIndex(p => p.seatId === state.mySeatId));
       state.lastResolution = room.lastResolution || null;
       state.endResult = room.endResult || null;
+
+      const mySeat = state.players[state.currentTurnIdx];
+      if (mySeat && !mySeat.isBot) {
+        $("onlineNameInput").value = mySeat.name;
+        try { localStorage.setItem(PLAYER_NAME_KEY, mySeat.name); } catch {}
+        saveOnlineSession();
+      }
 
       setOnlineStatus("");
       setWaitingError("");
@@ -1943,6 +2002,8 @@
       if (room.status === "waiting") {
         state.screen = "waiting";
         state.phase = "betting";
+        state.lastBetInputKey = "";
+        state.endModalMinimized = false;
         $("gameOverModal").classList.add("hidden");
         $("reopenBanner").classList.add("hidden");
         renderApp();
@@ -1952,12 +2013,16 @@
       state.screen = "game";
       state.phase = room.status; // "betting" | "revealed" | "ended"
 
+      if (room.status !== "ended") {
+        state.endModalMinimized = false;
+      }
+
       if (room.status === "betting") {
         $("gameOverModal").classList.add("hidden");
         $("reopenBanner").classList.add("hidden");
         state.lastOnlineSoundKey = "";
       } else {
-        const soundKey = `${room.round}:${room.status}`;
+        const soundKey = `${room.matchCount || 0}:${room.round}:${room.status}`;
         if (state.lastOnlineSoundKey !== soundKey) {
           state.lastOnlineSoundKey = soundKey;
           if (room.status === "ended") {
@@ -1975,7 +2040,7 @@
 
       renderApp();
       if (room.status === "ended") {
-        renderGameOverModal();
+        renderGameOverModal(!state.endModalMinimized);
       }
     }
 
@@ -2086,6 +2151,12 @@
       $("waitingRoomCode").textContent = room.code;
       $("waitingSeatCount").textContent = room.seats.length;
 
+      const renameIn = $("waitingRenameInput");
+      const mySeat = room.seats.find(s => s.id === state.mySeatId);
+      if (mySeat && renameIn && document.activeElement !== renameIn) {
+        renameIn.value = mySeat.name;
+      }
+
       const isHost = room.hostId === state.mySeatId;
       $("waitingHostControls").classList.toggle("hidden", !isHost);
       $("waitingGuestHint").classList.toggle("hidden", isHost);
@@ -2111,6 +2182,14 @@
         const nameSpan = document.createElement("strong");
         nameSpan.textContent = seat.name + (seat.id === state.mySeatId ? " (Bạn)" : "");
         left.appendChild(nameSpan);
+
+        if (seat.sessionStats && seat.sessionStats.wins > 0) {
+          const winBadge = document.createElement("span");
+          winBadge.className = "win-mini-pill";
+          winBadge.textContent = `🏆 ${seat.sessionStats.wins}`;
+          winBadge.title = `Đã thắng ${seat.sessionStats.wins} ván trong phòng này`;
+          left.appendChild(winBadge);
+        }
 
         const right = document.createElement("div");
         right.style.display = "flex";
@@ -2164,6 +2243,8 @@
     function beginRound() {
       state.pendingBets = new Array(state.players.length).fill(null);
       state.lastResolution = null;
+      state.lastBetInputKey = "";
+      state.lastBetInputKey = "";
       $("betNumberInput").value = "0";
       $("betRangeInput").value = "0";
       updateBeamClashVisual(0, 100);
@@ -2187,6 +2268,7 @@
       const raw = Number($("betNumberInput").value);
       const bet = Math.max(0, Math.min(p.coins, Number.isFinite(raw) ? Math.floor(raw) : 0));
 
+      state.lastBetInputKey = "";
       $("betNumberInput").value = "0";
       $("betRangeInput").value = "0";
       updateBeamClashVisual(0, 100);
@@ -2302,6 +2384,9 @@
         const nameEl = document.createElement("div");
         nameEl.className = "p-name";
         nameEl.textContent = p.name;
+        if (state.mode === "online" && p.sessionStats && p.sessionStats.wins > 0) {
+          nameEl.textContent = `${p.name} · 🏆${p.sessionStats.wins}`;
+        }
 
         const tag = document.createElement("span");
         tag.className = `p-tag ${p.isBot ? "role-bot" : "role-human"}`;
@@ -2432,6 +2517,7 @@
       const summaryView = $("roundSummaryView");
 
       if (state.phase === "ended") {
+        state.lastBetInputKey = "";
         panel.classList.add("hidden");
         return;
       }
@@ -2446,6 +2532,7 @@
       summaryView.classList.toggle("hidden", state.phase !== "revealed");
 
       if (onlineLocked) {
+        state.lastBetInputKey = "";
         $("onlineLockedAmount").textContent = state.onlineRoom.myLockedBet;
         const waitingHumans = state.players.filter(p => !p.isBot && !p.hasLocked).length;
         $("onlineWaitingOthersText").textContent = waitingHumans > 0
@@ -2455,6 +2542,7 @@
       }
 
       if (state.phase === "curtain") {
+        state.lastBetInputKey = "";
         const p = state.players[state.currentTurnIdx];
         $("curtainPlayerName").textContent = p.name;
         return;
@@ -2479,7 +2567,14 @@
         const rangeIn = $("betRangeInput");
         numIn.max = p.coins;
         rangeIn.max = p.coins;
-        syncBetInputs(0);
+
+        const inputKey = `${state.mode}:${state.onlineRoom ? state.onlineRoom.matchCount : 0}:${state.round}:${state.currentTurnIdx}`;
+        if (state.lastBetInputKey !== inputKey) {
+          state.lastBetInputKey = inputKey;
+          syncBetInputs(0);
+        } else {
+          syncBetInputs(Number(numIn.value) || 0);
+        }
 
         const oppCoins = state.players.filter((_, i) => i !== state.currentTurnIdx).map(o => o.coins);
         $("hintMaxOppCoins").textContent = Math.max(...oppCoins);
@@ -2601,12 +2696,14 @@
       });
     }
 
-    function renderGameOverModal() {
+    function renderGameOverModal(openModal = true) {
       const end = state.endResult;
       if (!end) return;
 
       const winnerNames = end.winners.map(i => state.players[i].name);
-      $("gameOverTitle").textContent = end.isDraw ? "🤝 Ván đấu hòa!" : `🏆 ${winnerNames[0]} chiến thắng!`;
+      $("gameOverTitle").textContent = end.isDraw
+        ? `🤝 Hòa: ${winnerNames.join(" & ")}!`
+        : `🏆 ${winnerNames[0]} chiến thắng!`;
       $("gameOverSubtitle").textContent = end.reason === "target_reached"
         ? `Đạt mốc ${TARGET_SCORE}+ điểm sau ${state.round} round.`
         : `Tất cả người chơi đã hết xu (Luật 15: không ai có thể kiếm thêm điểm) — xét điểm cao nhất sau ${state.round} round.`;
@@ -2638,31 +2735,71 @@
       });
 
       let maxSingleBet = 0;
-      let maxBetPlayer = "-";
+      const maxBetPlayers = new Set();
       let totalClashes = 0;
       state.players.forEach(p => {
         p.history.forEach(h => {
           if (h.bet > maxSingleBet) {
             maxSingleBet = h.bet;
-            maxBetPlayer = p.name;
+            maxBetPlayers.clear();
+            maxBetPlayers.add(p.name);
+          } else if (h.bet === maxSingleBet && maxSingleBet > 0) {
+            maxBetPlayers.add(p.name);
           }
           if (h.outcome === "lose_clash") totalClashes += 1;
         });
       });
+      const maxBetNamesStr = maxBetPlayers.size > 0 ? Array.from(maxBetPlayers).map(escapeHtml).join(", ") : "-";
 
       $("highlightsBox").innerHTML = `
-        <div class="hi-item">Cú bet lớn nhất<strong>${maxSingleBet} xu (${escapeHtml(maxBetPlayer)})</strong></div>
-        <div class="hi-item">Số lần bị trừ -1<strong>${totalClashes} lượt va chạm</strong></div>
+        <div class="hi-item">Cú bet lớn nhất<strong>${maxSingleBet} xu (${maxBetNamesStr})</strong></div>
+        <div class="hi-item">Số lượt va chạm -1<strong>${totalClashes} lượt bị trừ</strong></div>
       `;
 
-      const isOnline = state.mode === "online";
-      const isHost = !isOnline || (state.onlineRoom && state.onlineRoom.hostId === state.mySeatId);
-      $("btnRematch").classList.toggle("hidden", !isHost);
-      $("btnQuickRematchTop").classList.toggle("hidden", !isHost);
-      $("gameOverWaitMsg").classList.toggle("hidden", isHost);
-      $("btnBackLobby").textContent = isOnline ? (isHost ? "Về phòng chờ" : "Rời phòng") : "Về cài đặt";
+      const sessionBox = $("roomSessionStatsBox");
+      if (state.mode === "online" && state.onlineRoom && state.onlineRoom.matchCount >= 1) {
+        const sessionSorted = state.players
+          .filter(p => p.sessionStats)
+          .slice()
+          .sort((a, b) =>
+            b.sessionStats.wins - a.sessionStats.wins ||
+            b.sessionStats.draws - a.sessionStats.draws ||
+            b.sessionStats.totalScore - a.sessionStats.totalScore
+          );
+        let html = `<span class="field-label" style="margin-bottom: 6px;">🏆 Thống kê phòng (sau ${state.onlineRoom.matchCount} ván)</span><div class="session-stats-list">`;
+        sessionSorted.forEach(p => {
+          const st = p.sessionStats;
+          html += `
+            <div class="session-stat-row">
+              <strong>${escapeHtml(p.name)}</strong>
+              <span class="tabular" style="color: var(--text-muted);">
+                <strong style="color: var(--gold-hi);">${st.wins} thắng</strong>${st.draws ? ` • ${st.draws} hòa` : ""} • ${st.totalScore}đ • +3: ${st.totalPlus3} • -1: ${st.totalClashes}
+              </span>
+            </div>
+          `;
+        });
+        html += `</div>`;
+        sessionBox.innerHTML = html;
+        sessionBox.classList.remove("hidden");
+      } else {
+        sessionBox.classList.add("hidden");
+        sessionBox.innerHTML = "";
+      }
 
-      $("gameOverModal").classList.remove("hidden");
+      const isOnline = state.mode === "online";
+      const canControlRoom = !isOnline || (state.onlineRoom && (state.onlineRoom.hostId === state.mySeatId || !state.onlineRoom.hostOnline));
+      $("btnRematch").classList.toggle("hidden", !canControlRoom);
+      $("btnQuickRematchTop").classList.toggle("hidden", !canControlRoom);
+      $("gameOverWaitMsg").classList.toggle("hidden", canControlRoom);
+      $("btnBackLobby").textContent = isOnline ? (canControlRoom ? "Về phòng chờ" : "Rời phòng") : "Về cài đặt";
+
+      if (openModal) {
+        $("gameOverModal").classList.remove("hidden");
+        $("reopenBanner").classList.add("hidden");
+      } else {
+        $("gameOverModal").classList.add("hidden");
+        $("reopenBanner").classList.remove("hidden");
+      }
     }
 
     function escapeHtml(str) {
@@ -2705,7 +2842,10 @@
     $("btnStartGame").addEventListener("click", () => startNewMatch());
 
     $("btnCreateRoom").addEventListener("click", async () => {
-      const name = $("onlineNameInput").value.trim() || "Chủ phòng";
+      const name = $("onlineNameInput").value.trim();
+      if (name) {
+        try { localStorage.setItem(PLAYER_NAME_KEY, name); } catch {}
+      }
       setOnlineStatus("Đang tạo phòng...");
       try {
         await onlineClient.send({ type: "create_room", name });
@@ -2716,7 +2856,10 @@
 
     $("btnJoinRoom").addEventListener("click", async () => {
       const code = $("onlineRoomCodeInput").value.trim().toUpperCase();
-      const name = $("onlineNameInput").value.trim() || "Người chơi";
+      const name = $("onlineNameInput").value.trim();
+      if (name) {
+        try { localStorage.setItem(PLAYER_NAME_KEY, name); } catch {}
+      }
       if (!code) {
         setOnlineStatus("Vui lòng nhập mã phòng (4 ký tự).", true);
         return;
@@ -2728,6 +2871,23 @@
         await onlineClient.send({ type: "join_room", code, name, token });
       } catch (err) {
         setOnlineStatus(err.message, true);
+      }
+    });
+
+    $("btnWaitingRename").addEventListener("click", () => {
+      const name = $("waitingRenameInput").value.trim();
+      if (!name) {
+        setWaitingError("Vui lòng nhập tên mới trước khi bấm Đổi tên.");
+        return;
+      }
+      setWaitingError("");
+      onlineClient.send({ type: "rename", name }).catch(e => setWaitingError(e.message));
+    });
+
+    $("waitingRenameInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        $("btnWaitingRename").click();
       }
     });
 
@@ -2844,8 +3004,8 @@
     });
     $("btnBackLobby").addEventListener("click", () => {
       if (state.mode === "online") {
-        const isHost = state.onlineRoom && state.onlineRoom.hostId === state.mySeatId;
-        if (isHost) {
+        const canControlRoom = state.onlineRoom && (state.onlineRoom.hostId === state.mySeatId || !state.onlineRoom.hostOnline);
+        if (canControlRoom) {
           onlineClient.send({ type: "back_to_waiting" }).catch(err => alert(err.message));
         } else {
           leaveOnlineToLobby();
@@ -2857,11 +3017,14 @@
       renderApp();
     });
     $("btnMinimizeModal").addEventListener("click", () => {
+      state.endModalMinimized = true;
       $("gameOverModal").classList.add("hidden");
       $("reopenBanner").classList.remove("hidden");
     });
     $("btnReopenSummary").addEventListener("click", () => {
+      state.endModalMinimized = false;
       $("gameOverModal").classList.remove("hidden");
+      $("reopenBanner").classList.add("hidden");
     });
 
     document.addEventListener("keydown", e => {
@@ -2914,6 +3077,11 @@
 
       if (saved && saved.name) {
         $("onlineNameInput").value = saved.name;
+      } else {
+        try {
+          const savedPlayerName = localStorage.getItem(PLAYER_NAME_KEY);
+          if (savedPlayerName) $("onlineNameInput").value = savedPlayerName;
+        } catch {}
       }
       if (roomParam) {
         state.mode = "online";

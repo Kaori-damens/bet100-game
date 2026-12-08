@@ -32,6 +32,26 @@ function sanitizeName(raw, fallback) {
   return cleaned || fallback;
 }
 
+function makeEmptySessionStats() {
+  return { wins: 0, draws: 0, matches: 0, totalScore: 0, totalPlus3: 0, totalClashes: 0 };
+}
+
+function makeUniqueName(room, rawName, fallback, excludeSeatId = null) {
+  const base = sanitizeName(rawName, fallback);
+  const taken = new Set(
+    room.seats
+      .filter(s => s.id !== excludeSeatId)
+      .map(s => s.name.trim().toLowerCase())
+  );
+  if (!taken.has(base.toLowerCase())) return base;
+  for (let n = 2; n <= 99; n++) {
+    const suffix = ` ${n}`;
+    const candidate = `${base.slice(0, 18 - suffix.length).trim()}${suffix}`;
+    if (!taken.has(candidate.toLowerCase())) return candidate;
+  }
+  return base;
+}
+
 function sendJson(ws, payload) {
   if (ws && ws.readyState === 1) {
     ws.send(JSON.stringify(payload));
@@ -99,6 +119,7 @@ function createServer() {
       coins: seat.coins,
       score: seat.score,
       history: seat.history,
+      sessionStats: seat.sessionStats,
       hasLocked: room.status === "betting" ? room.pendingBets.has(seat.id) : false
     }));
 
@@ -113,6 +134,7 @@ function createServer() {
       mySeatId: viewerSeatId,
       status: room.status,
       round: room.round,
+      matchCount: room.matchCount,
       seats,
       myLockedBet,
       lastResolution: room.status === "revealed" || room.status === "ended" ? room.lastResolution : null,
@@ -167,6 +189,17 @@ function createServer() {
     if (endCheck.ended) {
       room.status = "ended";
       room.endResult = endCheck;
+      room.matchCount += 1;
+      room.seats.forEach((seat, idx) => {
+        seat.sessionStats.matches += 1;
+        seat.sessionStats.totalScore += seat.score;
+        seat.sessionStats.totalPlus3 += seat.history.filter(h => h.outcome === "win_solo").length;
+        seat.sessionStats.totalClashes += seat.history.filter(h => h.outcome === "lose_clash").length;
+        if (endCheck.winners.includes(idx)) {
+          if (endCheck.isDraw) seat.sessionStats.draws += 1;
+          else seat.sessionStats.wins += 1;
+        }
+      });
     } else {
       room.status = "revealed";
       room.endResult = null;
@@ -241,13 +274,15 @@ function createServer() {
         ws,
         coins: engine.START_COINS,
         score: 0,
-        history: []
+        history: [],
+        sessionStats: makeEmptySessionStats()
       };
       const room = {
         code,
         hostId: seatId,
         status: "waiting",
         round: 1,
+        matchCount: 0,
         seats: [seat],
         pendingBets: new Map(),
         lastResolution: null,
@@ -314,14 +349,15 @@ function createServer() {
       const seat = {
         id: seatId,
         token,
-        name: sanitizeName(msg.name, `Người chơi ${room.seats.length + 1}`),
+        name: makeUniqueName(room, msg.name, `Người chơi ${room.seats.length + 1}`),
         isBot: false,
         personality: "balanced",
         connected: true,
         ws,
         coins: engine.START_COINS,
         score: 0,
-        history: []
+        history: [],
+        sessionStats: makeEmptySessionStats()
       };
       room.seats.push(seat);
       clientMeta.set(ws, { roomCode: code, seatId });
@@ -372,13 +408,7 @@ function createServer() {
       }
       const pKey = engine.PERSONALITIES[msg.personality] ? msg.personality : "balanced";
       const pInfo = engine.PERSONALITIES[pKey];
-      const existingNames = new Set(room.seats.map(s => s.name));
-      let botName = pInfo.defaultName;
-      if (existingNames.has(botName)) {
-        let n = 2;
-        while (existingNames.has(`${botName} ${n}`)) n += 1;
-        botName = `${botName} ${n}`;
-      }
+      const botName = makeUniqueName(room, pInfo.defaultName, pInfo.defaultName);
       room.seats.push({
         id: generateId(6),
         token: null,
@@ -389,8 +419,21 @@ function createServer() {
         ws: null,
         coins: engine.START_COINS,
         score: 0,
-        history: []
+        history: [],
+        sessionStats: makeEmptySessionStats()
       });
+      broadcastRoom(room);
+      return;
+    }
+
+    if (msg.type === "rename") {
+      if (room.status !== "waiting") {
+        sendJson(ws, { type: "error", message: "Chỉ đổi tên được khi ở phòng chờ." });
+        return;
+      }
+      const seat = room.seats.find(s => s.id === meta.seatId);
+      if (!seat || seat.isBot) return;
+      seat.name = makeUniqueName(room, msg.name, seat.name, seat.id);
       broadcastRoom(room);
       return;
     }
@@ -476,7 +519,9 @@ function createServer() {
     }
 
     if (msg.type === "rematch") {
-      if (!isHost) {
+      const hostSeat = room.seats.find(s => s.id === room.hostId);
+      const hostOnline = hostSeat && hostSeat.connected;
+      if (!isHost && hostOnline) {
         sendJson(ws, { type: "error", message: "Chỉ chủ phòng mới có thể chơi lại." });
         return;
       }
@@ -488,7 +533,9 @@ function createServer() {
     }
 
     if (msg.type === "back_to_waiting") {
-      if (!isHost) {
+      const hostSeat = room.seats.find(s => s.id === room.hostId);
+      const hostOnline = hostSeat && hostSeat.connected;
+      if (!isHost && hostOnline) {
         sendJson(ws, { type: "error", message: "Chỉ chủ phòng mới có thể về phòng chờ." });
         return;
       }
