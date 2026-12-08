@@ -1,0 +1,2417 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>100 Đồng — Đấu Trí Đặt Cược</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --bg-elevated: #131b2e;
+      --bg-card: #172138;
+      --bg-card-hover: #1c2844;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.3);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --gold: #f5b942;
+      --gold-dim: rgba(245, 185, 66, 0.14);
+      --emerald: #22c55e;
+      --emerald-dim: rgba(34, 197, 94, 0.16);
+      --amber: #f59e0b;
+      --amber-dim: rgba(245, 158, 11, 0.16);
+      --rose: #f43f5e;
+      --rose-dim: rgba(244, 63, 94, 0.16);
+      --sky: #38bdf8;
+      --sky-dim: rgba(56, 189, 248, 0.15);
+      --radius: 14px;
+      --radius-sm: 9px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+      --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", "Cascadia Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background:
+        radial-gradient(900px 500px at 15% -10%, rgba(56, 189, 248, 0.08), transparent 60%),
+        radial-gradient(800px 500px at 90% 0%, rgba(245, 185, 66, 0.08), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      color: inherit;
+      background: none;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+    button:active:not(:disabled) { transform: translateY(1px); }
+    button:disabled { opacity: 0.42; cursor: not-allowed; }
+
+    input[type="text"], input[type="number"] {
+      font-family: inherit;
+      color: var(--text);
+      background: rgba(11, 16, 32, 0.72);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    input[type="text"]:focus, input[type="number"]:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(245, 185, 66, 0.16);
+    }
+
+    .app-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 18px 16px 48px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      background: rgba(19, 27, 46, 0.88);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #f5b942, #d97706);
+      color: #0b1020;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      box-shadow: 0 4px 16px rgba(245, 185, 66, 0.28);
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .topbar-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: rgba(148, 163, 184, 0.1);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .pill-gold { background: var(--gold-dim); border-color: rgba(245, 185, 66, 0.35); color: var(--gold); }
+    .pill-sky { background: var(--sky-dim); border-color: rgba(56, 189, 248, 0.35); color: var(--sky); }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.09);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #f5b942, #eab308);
+      color: #0b1020;
+      box-shadow: 0 6px 20px rgba(245, 185, 66, 0.25);
+    }
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.07);
+      box-shadow: 0 8px 24px rgba(245, 185, 66, 0.34);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--sky);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: rgba(56, 189, 248, 0.22);
+    }
+
+    /* Card base */
+    .panel {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .panel-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Lobby */
+    .lobby-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 840px) {
+      .lobby-grid { grid-template-columns: 1fr; }
+    }
+
+    .seg-group {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .seg-group.cols-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .seg-btn {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: rgba(11, 16, 32, 0.55);
+      border: 1px solid var(--border);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .seg-btn:hover { border-color: var(--border-strong); background: rgba(23, 33, 56, 0.8); }
+    .seg-btn.active {
+      background: var(--gold-dim);
+      border-color: var(--gold);
+    }
+    .seg-btn .seg-title { font-size: 14px; font-weight: 700; color: var(--text); }
+    .seg-btn.active .seg-title { color: var(--gold); }
+    .seg-btn .seg-desc { font-size: 12px; color: var(--text-muted); }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .player-setup-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .player-setup-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      background: rgba(11, 16, 32, 0.48);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    .player-setup-row input {
+      flex: 1;
+      min-width: 0;
+    }
+    .role-badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .role-human { background: var(--sky-dim); color: var(--sky); border: 1px solid rgba(56, 189, 248, 0.3); }
+    .role-bot { background: rgba(168, 85, 247, 0.14); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.3); }
+    .bot-select {
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(168, 85, 247, 0.14);
+      color: #d8b4fe;
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      outline: none;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .bot-select:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(245, 185, 66, 0.18);
+    }
+    .bot-select option {
+      background: #131b2e;
+      color: var(--text);
+    }
+
+    .rules-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+    .rules-list li {
+      padding: 10px 12px;
+      background: rgba(11, 16, 32, 0.45);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    .rules-list strong { color: var(--text); }
+    .tag-plus3 { color: var(--emerald); font-weight: 700; }
+    .tag-plus1 { color: var(--amber); font-weight: 700; }
+    .tag-minus1 { color: var(--rose); font-weight: 700; }
+
+    /* Game Arena */
+    .players-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .p-card {
+      position: relative;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .p-card.is-human {
+      border-color: rgba(56, 189, 248, 0.38);
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.06), transparent 55%), var(--bg-card);
+    }
+    .p-card.is-leader {
+      box-shadow: 0 0 0 1px rgba(245, 185, 66, 0.32), var(--shadow);
+    }
+    .p-card.is-winner {
+      border-color: var(--emerald);
+      background: linear-gradient(180deg, rgba(34, 197, 94, 0.14), transparent 65%), var(--bg-card);
+      box-shadow: 0 0 0 1px var(--emerald), 0 10px 26px rgba(34, 197, 94, 0.2);
+    }
+    .p-card.outcome-win_solo { border-color: rgba(34, 197, 94, 0.65); }
+    .p-card.outcome-win_tie { border-color: rgba(245, 158, 11, 0.65); }
+    .p-card.outcome-lose_clash { border-color: rgba(244, 63, 94, 0.65); }
+
+    .p-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .p-name {
+      font-weight: 700;
+      font-size: 15px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .p-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .p-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .stat-box {
+      background: rgba(11, 16, 32, 0.55);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+    }
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+    .stat-val {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+    .stat-val.neg { color: var(--rose); }
+    .stat-val.gold { color: var(--gold); }
+    .stat-val.win { color: var(--emerald); }
+
+    .score-segs {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 3px;
+    }
+    .score-seg {
+      height: 5px;
+      border-radius: 3px;
+      background: rgba(148, 163, 184, 0.16);
+      transition: background-color 0.25s ease;
+    }
+    .score-seg.filled { background: var(--emerald); }
+    .score-seg.warn { background: var(--amber); }
+
+    .coin-bar-track {
+      height: 4px;
+      border-radius: 3px;
+      background: rgba(148, 163, 184, 0.14);
+      overflow: hidden;
+    }
+    .coin-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #eab308, #f5b942);
+      transition: width 0.3s ease;
+    }
+
+    .p-reveal {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      background: rgba(11, 16, 32, 0.65);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      min-height: 35px;
+    }
+    .reveal-anim {
+      animation: popIn 0.26s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(5px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .delta-pill {
+      font-weight: 800;
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .delta-plus3 { background: var(--emerald-dim); color: var(--emerald); }
+    .delta-plus1 { background: var(--amber-dim); color: var(--amber); }
+    .delta-minus1 { background: var(--rose-dim); color: var(--rose); }
+    .delta-zero { background: rgba(148, 163, 184, 0.14); color: var(--text-muted); }
+
+    /* Action / Betting Panel */
+    .action-panel {
+      margin-bottom: 16px;
+    }
+    .bet-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .bet-controls {
+      display: grid;
+      grid-template-columns: 130px 1fr auto;
+      gap: 12px;
+      align-items: center;
+    }
+    @media (max-width: 680px) {
+      .bet-controls { grid-template-columns: 1fr; }
+    }
+
+    .bet-number-wrap {
+      position: relative;
+    }
+    .bet-number-wrap input {
+      width: 100%;
+      font-size: 22px;
+      font-weight: 800;
+      text-align: center;
+      padding: 10px 12px;
+      color: var(--gold);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.2);
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--gold);
+      border: 2px solid #0b1020;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.45);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--gold);
+      border: 2px solid #0b1020;
+      cursor: pointer;
+    }
+
+    .chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 12px;
+    }
+    .chip-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .chip-btn:hover:not(:disabled) {
+      background: var(--gold-dim);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .tactical-hint {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    .tactical-hint strong { color: var(--text); }
+
+    /* Pass & Play privacy curtain */
+    .curtain-box {
+      text-align: center;
+      padding: 26px 16px;
+      background: rgba(11, 16, 32, 0.55);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+    }
+    .curtain-box h3 {
+      margin: 0 0 6px;
+      font-size: 19px;
+    }
+    .curtain-box p {
+      margin: 0 0 18px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    /* Round Summary Banner */
+    .summary-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px 18px;
+      border-radius: var(--radius);
+      background: rgba(11, 16, 32, 0.6);
+      border: 1px solid var(--border-strong);
+    }
+    .summary-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .summary-detail {
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    /* Spreadsheet History Table (matches user screenshot) */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: rgba(11, 16, 32, 0.55);
+    }
+    table.sheet-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      min-width: 520px;
+    }
+    .sheet-table th, .sheet-table td {
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      padding: 8px 10px;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .sheet-table thead th {
+      background: rgba(23, 33, 56, 0.9);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .sheet-table td.col-score {
+      font-weight: 800;
+      width: 68px;
+    }
+    .sheet-table td.col-name {
+      text-align: left;
+      font-weight: 700;
+      min-width: 118px;
+    }
+    .sheet-table td.col-name.winner-cell {
+      background: #16a34a;
+      color: #ffffff;
+    }
+    .sheet-table td.col-coins {
+      color: var(--gold);
+      font-weight: 700;
+      width: 96px;
+    }
+    .cell-win_solo { background: rgba(34, 197, 94, 0.15); color: #86efac; font-weight: 700; }
+    .cell-win_tie { background: rgba(245, 158, 11, 0.16); color: #fcd34d; font-weight: 700; }
+    .cell-lose_clash { background: rgba(244, 63, 94, 0.16); color: #fda4af; font-weight: 700; }
+    .cell-lose_safe, .cell-all_zero { color: var(--text-muted); }
+    .cell-delta-sub {
+      display: block;
+      font-size: 10px;
+      line-height: 1;
+      margin-top: 2px;
+      opacity: 0.85;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 18, 0.76);
+      backdrop-filter: blur(6px);
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+      animation: popIn 0.2s ease-out;
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .modal-head h2 {
+      margin: 0;
+      font-size: 19px;
+    }
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .standings-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 14px 0;
+    }
+    .standing-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 13px;
+      border-radius: var(--radius-sm);
+      background: rgba(11, 16, 32, 0.55);
+      border: 1px solid var(--border);
+    }
+    .standing-row.top {
+      border-color: var(--emerald);
+      background: var(--emerald-dim);
+    }
+    .highlights-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .hi-item {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(11, 16, 32, 0.5);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    .hi-item strong { display: block; color: var(--text); font-size: 14px; margin-top: 2px; }
+
+    .reopen-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      background: var(--emerald-dim);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      border-radius: var(--radius);
+    }
+
+    /* Online Mode */
+    .online-join-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .code-input {
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      font-weight: 800;
+      text-align: center;
+    }
+    .ws-config {
+      margin-top: 12px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    .ws-config summary {
+      cursor: pointer;
+      user-select: none;
+      color: var(--text-muted);
+    }
+    .ws-config input {
+      width: 100%;
+      margin-top: 8px;
+      font-size: 12.5px;
+    }
+    .status-msg {
+      margin-top: 12px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--sky);
+    }
+    .status-msg.is-error {
+      background: var(--rose-dim);
+      border-color: rgba(244, 63, 94, 0.4);
+      color: #fda4af;
+    }
+    .room-code-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      background: rgba(11, 16, 32, 0.6);
+      border: 1px solid var(--border-strong);
+      margin-bottom: 16px;
+    }
+    .room-code-big {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      color: var(--gold);
+    }
+    .seat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: rgba(11, 16, 32, 0.5);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    .seat-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .conn-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .conn-dot.on { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+    .conn-dot.off { background: var(--text-dim); }
+    .btn-danger-sm {
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--rose-dim);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.35);
+    }
+    .btn-danger-sm:hover { background: rgba(244, 63, 94, 0.28); }
+    .bot-add-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .bot-add-row select {
+      flex: 1;
+      min-width: 180px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+    }
+    .locked-banner {
+      text-align: center;
+      padding: 20px 16px;
+      background: rgba(11, 16, 32, 0.55);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      border-radius: var(--radius);
+    }
+    @media (max-width: 640px) {
+      .seg-group.cols-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">100</div>
+        <div>
+          <div class="brand-title">100 Đồng — Đấu Trí Đặt Cược</div>
+          <div class="brand-sub">3–5 người chơi • Bet kín mỗi lượt • Chạm 9 điểm để thắng</div>
+        </div>
+      </div>
+
+      <div class="topbar-meta">
+        <span id="hdrRoomBadge" class="pill pill-sky hidden">Phòng <span class="tabular" id="hdrRoomCode">----</span></span>
+        <span id="hdrRoundBadge" class="pill pill-sky hidden">Round <span class="tabular" id="hdrRoundNum">1</span></span>
+        <span id="hdrGoalBadge" class="pill pill-gold hidden">Mục tiêu: 9 điểm</span>
+        <button id="btnRules" class="btn-ghost" type="button">📜 Luật chơi</button>
+        <button id="btnSound" class="btn-ghost" type="button" aria-pressed="true">🔊 Âm thanh: Bật</button>
+        <button id="btnResetToLobby" class="btn-ghost hidden" type="button">↺ Ván mới</button>
+      </div>
+    </header>
+
+    <!-- LOBBY SCREEN -->
+    <main id="lobbyScreen" class="lobby-grid">
+      <section class="panel">
+        <h2 class="panel-title">Thiết lập ván đấu</h2>
+
+        <span class="field-label">Chế độ chơi</span>
+        <div class="seg-group cols-3" id="modeGroup">
+          <button type="button" class="seg-btn active" data-mode="ai">
+            <span class="seg-title">🤖 Chơi với Bot</span>
+            <span class="seg-desc">1 người vs 2–4 AI</span>
+          </button>
+          <button type="button" class="seg-btn" data-mode="local">
+            <span class="seg-title">👥 Chung máy</span>
+            <span class="seg-desc">Pass &amp; Play 1 màn hình</span>
+          </button>
+          <button type="button" class="seg-btn" data-mode="online">
+            <span class="seg-title">🌐 Chơi Online</span>
+            <span class="seg-desc">Phòng riêng • Chống F12</span>
+          </button>
+        </div>
+
+        <div id="offlineLobbyBox">
+          <span class="field-label">Số người chơi</span>
+          <div class="seg-group cols-3" id="countGroup">
+            <button type="button" class="seg-btn" data-count="3">
+              <span class="seg-title">3 người</span>
+              <span class="seg-desc">Nhanh, dễ đụng</span>
+            </button>
+            <button type="button" class="seg-btn active" data-count="4">
+              <span class="seg-title">4 người</span>
+              <span class="seg-desc">Chuẩn giải đấu</span>
+            </button>
+            <button type="button" class="seg-btn" data-count="5">
+              <span class="seg-title">5 người</span>
+              <span class="seg-desc">Căng thẳng tối đa</span>
+            </button>
+          </div>
+
+          <span class="field-label">Danh sách người chơi</span>
+          <div id="playerSetupList" class="player-setup-list"></div>
+
+          <button id="btnStartGame" class="btn-primary" type="button" style="width: 100%; padding: 13px 20px; font-size: 15px;">
+            Bắt đầu ván đấu →
+          </button>
+        </div>
+
+        <div id="onlineLobbyBox" class="hidden">
+          <span class="field-label">Tên hiển thị của bạn</span>
+          <input id="onlineNameInput" type="text" maxlength="18" placeholder="Nhập tên của bạn..." style="width: 100%; margin-bottom: 14px;" />
+
+          <button id="btnCreateRoom" class="btn-primary" type="button" style="width: 100%; padding: 12px 18px; margin-bottom: 16px;">
+            ✨ Tạo phòng mới (làm Chủ phòng)
+          </button>
+
+          <span class="field-label">Hoặc nhập mã để vào phòng</span>
+          <div class="online-join-row">
+            <input id="onlineRoomCodeInput" class="tabular code-input" type="text" maxlength="6" placeholder="MÃ PHÒNG (VD: A7K2)" autocomplete="off" />
+            <button id="btnJoinRoom" class="btn-secondary" type="button">Vào phòng →</button>
+          </div>
+
+          <details class="ws-config">
+            <summary>⚙️ Cài đặt Server WebSocket (nếu tách Vercel + Render)</summary>
+            <input id="onlineServerUrlInput" type="text" placeholder="wss://your-server.onrender.com/ws" />
+          </details>
+
+          <div id="onlineStatusMsg" class="status-msg hidden"></div>
+        </div>
+      </section>
+
+      <aside class="panel">
+        <h2 class="panel-title">Tóm tắt luật chơi</h2>
+        <ul class="rules-list">
+          <li><strong>Khởi đầu:</strong> Từ 3 đến 5 người chơi. Mỗi người có <strong>100 đồng</strong> và <strong>0 điểm</strong>.</li>
+          <li><strong>Cược kín:</strong> Mỗi lượt chọn mức cược nguyên từ <code>0</code> đến số xu còn lại. Người cược cao nhất thắng lượt đó.</li>
+          <li><strong>Thắng đơn (<span class="tag-plus3">+3 điểm</span>):</strong> Chỉ có 1 người cược cao nhất.</li>
+          <li><strong>Đồng hạng nhất (<span class="tag-plus1">+1 điểm</span>):</strong> Có từ 2 người trở lên cùng cược cao nhất (lớn hơn 0).</li>
+          <li><strong>Va chạm người thua (<span class="tag-minus1">-1 điểm</span>):</strong> Trong nhóm người thua, ai cược <em>trùng số xu</em> với ít nhất 1 người thua khác sẽ bị trừ 1 điểm (có thể âm điểm).</li>
+          <li><strong>Kết thúc:</strong> Ai đạt <strong>9 điểm</strong> trước sẽ thắng ngay. Nếu tất cả đều hết xu (không ai có thể kiếm thêm điểm), người cao điểm nhất thắng (hoặc hòa nếu bằng điểm).</li>
+        </ul>
+      </aside>
+    </main>
+
+    <!-- ONLINE WAITING ROOM -->
+    <main id="onlineWaitingScreen" class="panel hidden" style="max-width: 680px; margin: 0 auto;">
+      <div class="room-code-banner">
+        <div>
+          <div style="font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700;">Mã phòng của bạn</div>
+          <div class="room-code-big tabular" id="waitingRoomCode">----</div>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button id="btnCopyInvite" class="btn-secondary" type="button">📋 Copy link mời</button>
+          <button id="btnLeaveRoom" class="btn-ghost" type="button">Rời phòng</button>
+        </div>
+      </div>
+
+      <span class="field-label">Người chơi trong phòng (<span id="waitingSeatCount">0</span>/5 • cần 3–5 người)</span>
+      <div id="waitingSeatList" class="player-setup-list"></div>
+
+      <div id="waitingHostControls" class="hidden">
+        <div class="bot-add-row" id="waitingBotControls">
+          <select id="waitingBotSelect" class="bot-select" aria-label="Chọn bot muốn thêm"></select>
+          <button id="btnAddBot" class="btn-secondary" type="button">+ Thêm Bot</button>
+        </div>
+        <button id="btnOnlineStart" class="btn-primary" type="button" style="width: 100%; padding: 13px 20px; font-size: 15px;">
+          Bắt đầu ván đấu →
+        </button>
+      </div>
+
+      <div id="waitingGuestHint" class="status-msg hidden">
+        ⏳ Đang chờ chủ phòng thêm người chơi và bấm bắt đầu...
+      </div>
+      <div id="waitingErrorMsg" class="status-msg is-error hidden"></div>
+    </main>
+
+    <!-- GAMEPLAY SCREEN -->
+    <main id="gameScreen" class="hidden">
+      <!-- Minimized End Banner -->
+      <div id="reopenBanner" class="reopen-bar hidden">
+        <div>
+          <strong id="reopenBannerTitle">Ván đấu đã kết thúc</strong>
+          <div style="font-size: 12.5px; color: var(--text-muted);" id="reopenBannerSub"></div>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button id="btnReopenSummary" class="btn-secondary" type="button">🏆 Xem kết quả</button>
+          <button id="btnQuickRematchTop" class="btn-primary" type="button">Chơi lại ngay</button>
+        </div>
+      </div>
+
+      <!-- Players Grid -->
+      <section id="playersGrid" class="players-grid"></section>
+
+      <!-- Action Panel -->
+      <section id="actionPanel" class="panel action-panel">
+        <!-- Input Mode -->
+        <div id="betInputView">
+          <div class="bet-header">
+            <div>
+              <div style="font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700;">
+                Lượt đặt cược kín • Round <span class="tabular" id="betRoundLabel">1</span>
+              </div>
+              <div style="font-size: 17px; font-weight: 700; margin-top: 2px;">
+                Đến lượt <span id="activePlayerName" style="color: var(--sky);">Bạn</span>
+                <span style="font-size: 13px; font-weight: 600; color: var(--text-muted);">
+                  (Còn <span class="tabular" id="activePlayerCoins" style="color: var(--gold);">100</span> xu)
+                </span>
+              </div>
+            </div>
+            <span id="passPlayProgress" class="pill hidden"></span>
+          </div>
+
+          <div class="bet-controls">
+            <div class="bet-number-wrap">
+              <input id="betNumberInput" class="tabular" type="number" min="0" max="100" step="1" value="0" autocomplete="off" aria-label="Số xu đặt cược" />
+            </div>
+            <input id="betRangeInput" type="range" min="0" max="100" step="1" value="0" aria-label="Thanh trượt số xu đặt cược" />
+            <button id="btnLockBet" class="btn-primary" type="button">Chốt cược</button>
+          </div>
+
+          <div id="chipsRow" class="chips-row">
+            <button type="button" class="chip-btn" data-chip="0">0 xu</button>
+            <button type="button" class="chip-btn" data-chip="1">1 xu</button>
+            <button type="button" class="chip-btn" data-chip="5">5 xu</button>
+            <button type="button" class="chip-btn" data-chip="10">10 xu</button>
+            <button type="button" class="chip-btn" data-chip="20">20 xu</button>
+            <button type="button" class="chip-btn" data-chip="half">50%</button>
+            <button type="button" class="chip-btn" data-chip="all">All-in</button>
+          </div>
+
+          <div class="tactical-hint">
+            <span>Xu sau cược: <strong class="tabular" id="hintRemainingAfter">100</strong> xu</span>
+            <span>Đối thủ nhiều xu nhất: <strong class="tabular" id="hintMaxOppCoins">100</strong> xu</span>
+            <span>Nhấn <kbd style="padding: 1px 5px; border: 1px solid var(--border-strong); border-radius: 4px; font-size: 11px;">Enter</kbd> để chốt</span>
+          </div>
+        </div>
+
+        <!-- Privacy Curtain (Pass & Play) -->
+        <div id="privacyCurtainView" class="curtain-box hidden">
+          <h3>Đến lượt <span id="curtainPlayerName" style="color: var(--sky);">Người chơi</span></h3>
+          <p>Hãy chuyển máy cho đúng người chơi rồi nhấn nút bên dưới để đặt cược kín.</p>
+          <button id="btnRevealTurn" class="btn-primary" type="button">Nhấn để đặt cược kín</button>
+        </div>
+
+        <!-- Online Locked Wait View -->
+        <div id="onlineLockedView" class="locked-banner hidden">
+          <div style="font-size: 16px; font-weight: 700; margin-bottom: 4px;">
+            🔒 Bạn đã chốt cược kín: <span class="tabular" id="onlineLockedAmount" style="color: var(--gold);">0</span> xu
+          </div>
+          <div style="font-size: 13.5px; color: var(--text-muted);" id="onlineWaitingOthersText">
+            Đang chờ những người chơi khác chốt cược...
+          </div>
+        </div>
+
+        <!-- Round Reveal Summary -->
+        <div id="roundSummaryView" class="summary-banner hidden">
+          <div>
+            <div id="summaryTitle" class="summary-title">Kết quả Round 1</div>
+            <div id="summaryDetail" class="summary-detail"></div>
+          </div>
+          <button id="btnNextRound" class="btn-primary" type="button">Vào Round tiếp theo →</button>
+          <span id="summaryWaitHostMsg" class="pill hidden">⏳ Đang chờ chủ phòng qua lượt...</span>
+        </div>
+      </section>
+
+      <!-- Spreadsheet History Table -->
+      <section class="panel">
+        <div class="panel-title">
+          <span>Bảng lịch sử đặt cược</span>
+          <span style="font-size: 12px; font-weight: 500; color: var(--text-muted);">
+            <span class="tag-plus3">■ +3</span> &nbsp;
+            <span class="tag-plus1">■ +1</span> &nbsp;
+            <span class="tag-minus1">■ -1</span>
+          </span>
+        </div>
+        <div class="table-wrap">
+          <table class="sheet-table" id="historyTable">
+            <thead id="historyThead"></thead>
+            <tbody id="historyTbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- RULES MODAL -->
+  <div id="rulesModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="rulesModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="rulesModalTitle">📜 Luật chơi chi tiết</h2>
+        <button id="btnCloseRules" class="btn-ghost" type="button">✕ Đóng</button>
+      </div>
+      <ul class="rules-list">
+        <li><strong>1. Số người &amp; vốn:</strong> Từ 3 đến 5 người chơi. Mỗi người khởi đầu với <strong>100 đồng</strong> và <strong>0 điểm</strong>.</li>
+        <li><strong>2. Đặt cược:</strong> Mỗi lượt, tất cả người chơi bí mật tiêu một lượng xu nguyên từ <code>0</code> đến số xu đang có.</li>
+        <li><strong>3. Thắng lượt:</strong> Người cược cao nhất thắng lượt đó và nhận <span class="tag-plus3">+3 điểm</span>. Nếu có từ 2 người cùng cược cao nhất (lớn hơn 0), mỗi người nhận <span class="tag-plus1">+1 điểm</span>.</li>
+        <li><strong>4. Luật đụng hàng người thua:</strong> Trong những người thua lượt, nếu có từ 2 người trở lên cược <em>cùng một mức xu</em> (ví dụ cùng cược <code>0</code> hoặc cùng cược <code>3</code>), tất cả những người trùng đó bị <span class="tag-minus1">-1 điểm</span>.</li>
+        <li><strong>5. Cược toàn 0:</strong> Nếu tất cả đều cược <code>0</code> đồng, không có người thắng và tất cả nhận <code>0</code> điểm.</li>
+        <li><strong>6. Kết thúc ván:</strong> Ngay khi có người đạt <strong>9 điểm</strong> trở lên, ván đấu kết thúc và người điểm cao nhất thắng. Nếu không còn ai có khả năng kiếm thêm điểm (tất cả đều còn <code>0</code> xu), người cao điểm nhất thắng (hoặc hòa nếu bằng điểm).</li>
+      </ul>
+      <div class="modal-actions" style="justify-content: flex-end;">
+        <button id="btnOkRules" class="btn-primary" type="button">Đã hiểu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME OVER MODAL -->
+  <div id="gameOverModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="gameOverTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="gameOverTitle">🏆 Kết thúc ván đấu</h2>
+        <button id="btnMinimizeModal" class="btn-ghost" type="button">Xem bảng lịch sử</button>
+      </div>
+      <div id="gameOverSubtitle" style="font-size: 14px; color: var(--text-muted); margin-bottom: 10px;"></div>
+      <div id="standingsList" class="standings-list"></div>
+      <div id="highlightsBox" class="highlights-box"></div>
+      <div class="modal-actions">
+        <button id="btnRematch" class="btn-primary" type="button" style="flex: 1;">Chơi lại ngay</button>
+        <span id="gameOverWaitMsg" class="pill hidden" style="flex: 1; justify-content: center;">⏳ Đang chờ chủ phòng...</span>
+        <button id="btnBackLobby" class="btn-ghost" type="button">Về cài đặt</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./engine.js"></script>
+  <script>
+    const {
+      TARGET_SCORE,
+      START_COINS,
+      PERSONALITIES,
+      PERSONALITY_ORDER,
+      createPlayers,
+      resolveRound,
+      checkGameEnd,
+      computeBotBet
+    } = window.Bet100Engine;
+
+    // === SOUND FX (Web Audio API) ===
+    const soundFX = (() => {
+      let ctx = null;
+      let enabled = true;
+
+      function ensureCtx() {
+        if (!enabled) return null;
+        try {
+          if (!ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            ctx = new AudioCtx();
+          }
+          if (ctx.state === "suspended") ctx.resume().catch(() => {});
+          return ctx;
+        } catch {
+          return null;
+        }
+      }
+
+      function tone(freq, dur, type = "sine", vol = 0.08, delay = 0) {
+        const c = ensureCtx();
+        if (!c) return;
+        const t0 = c.currentTime + delay;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t0);
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.exponentialRampToValueAtTime(vol, t0 + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(t0);
+        osc.stop(t0 + dur + 0.02);
+      }
+
+      return {
+        isEnabled: () => enabled,
+        toggle: () => {
+          enabled = !enabled;
+          if (enabled) tone(520, 0.08, "triangle", 0.06);
+          return enabled;
+        },
+        lock: () => tone(440, 0.09, "triangle", 0.07),
+        revealWin: () => {
+          tone(523.25, 0.12, "triangle", 0.08, 0);
+          tone(659.25, 0.14, "triangle", 0.08, 0.08);
+          tone(783.99, 0.2, "triangle", 0.09, 0.16);
+        },
+        revealTie: () => {
+          tone(493.88, 0.12, "sine", 0.07, 0);
+          tone(587.33, 0.16, "sine", 0.07, 0.09);
+        },
+        revealClash: () => {
+          tone(260, 0.14, "sawtooth", 0.05, 0);
+          tone(196, 0.2, "sawtooth", 0.05, 0.1);
+        },
+        victory: () => {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+            tone(f, 0.22, "triangle", 0.09, idx * 0.09);
+          });
+        }
+      };
+    })();
+
+    // === UI STATE & CONTROLLER ===
+    const ALL_PRESET_BOT_NAMES = new Set(Object.values(PERSONALITIES).map(p => p.defaultName));
+    const SESSION_KEY = "bet100_online_session";
+
+    const state = {
+      screen: "lobby", // "lobby" | "waiting" | "game"
+      mode: "ai",      // "ai" | "local" | "online"
+      playerCount: 4,
+      draftConfigs: [],
+      players: [],
+      round: 1,
+      phase: "betting", // "betting" | "curtain" | "revealed" | "ended"
+      currentTurnIdx: 0,
+      pendingBets: [],
+      lastResolution: null,
+      endResult: null,
+      // Online state
+      onlineRoom: null,
+      mySeatId: null,
+      myToken: null,
+      lastOnlineSoundKey: ""
+    };
+
+    const $ = id => document.getElementById(id);
+
+    function defaultWsUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const custom = params.get("server");
+      if (custom) return custom;
+      if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+        const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
+        return `${proto}//${window.location.host}/ws`;
+      }
+      return "ws://localhost:3000/ws";
+    }
+
+    function setOnlineStatus(msg, isError = false) {
+      const el = $("onlineStatusMsg");
+      if (!msg) {
+        el.classList.add("hidden");
+        el.textContent = "";
+        return;
+      }
+      el.classList.remove("hidden");
+      el.classList.toggle("is-error", isError);
+      el.textContent = msg;
+    }
+
+    function setWaitingError(msg) {
+      const el = $("waitingErrorMsg");
+      if (!msg) {
+        el.classList.add("hidden");
+        el.textContent = "";
+        return;
+      }
+      el.classList.remove("hidden");
+      el.textContent = msg;
+    }
+
+    function saveOnlineSession() {
+      if (!state.onlineRoom || !state.myToken) return;
+      try {
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify({
+          roomCode: state.onlineRoom.code,
+          token: state.myToken,
+          name: $("onlineNameInput").value.trim(),
+          serverUrl: $("onlineServerUrlInput").value.trim()
+        }));
+      } catch {}
+    }
+
+    function clearOnlineSession() {
+      try { sessionStorage.removeItem(SESSION_KEY); } catch {}
+    }
+
+    function loadOnlineSession() {
+      try {
+        const raw = sessionStorage.getItem(SESSION_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    // === WEBSOCKET CLIENT ===
+    const onlineClient = (() => {
+      let ws = null;
+      let activeUrl = "";
+      let connectPromise = null;
+
+      function close() {
+        if (ws) {
+          try { ws.close(1000, "Client closed"); } catch {}
+        }
+        ws = null;
+        connectPromise = null;
+      }
+
+      function ensureConnected(url) {
+        if (ws && ws.readyState === WebSocket.OPEN && activeUrl === url) {
+          return Promise.resolve(ws);
+        }
+        if (connectPromise && activeUrl === url) {
+          return connectPromise;
+        }
+        close();
+        activeUrl = url;
+
+        connectPromise = new Promise((resolve, reject) => {
+          let sock;
+          try {
+            sock = new WebSocket(url);
+          } catch (err) {
+            connectPromise = null;
+            reject(new Error("Địa chỉ WebSocket không hợp lệ."));
+            return;
+          }
+
+          let settled = false;
+          const timer = setTimeout(() => {
+            if (!settled) {
+              settled = true;
+              connectPromise = null;
+              try { sock.close(); } catch {}
+              reject(new Error("Không kết nối được tới Server WebSocket."));
+            }
+          }, 7000);
+
+          sock.addEventListener("open", () => {
+            settled = true;
+            clearTimeout(timer);
+            ws = sock;
+            connectPromise = null;
+            resolve(sock);
+          });
+
+          sock.addEventListener("message", ev => {
+            let msg;
+            try { msg = JSON.parse(ev.data); } catch { return; }
+            handleServerMessage(msg);
+          });
+
+          sock.addEventListener("error", () => {
+            if (!settled) {
+              settled = true;
+              clearTimeout(timer);
+              connectPromise = null;
+              reject(new Error("Không kết nối được tới Server WebSocket (hãy kiểm tra server đang chạy)."));
+            }
+          });
+
+          sock.addEventListener("close", () => {
+            if (ws === sock) ws = null;
+            connectPromise = null;
+            if (state.mode === "online" && state.screen !== "lobby") {
+              setWaitingError("Mất kết nối tới server. Hãy F5 hoặc vào lại phòng bằng mã phòng.");
+            }
+          });
+        });
+
+        return connectPromise;
+      }
+
+      async function send(payload) {
+        const url = ($("onlineServerUrlInput").value || "").trim() || defaultWsUrl();
+        const sock = await ensureConnected(url);
+        sock.send(JSON.stringify(payload));
+      }
+
+      return { send, close };
+    })();
+
+    function handleServerMessage(msg) {
+      if (!msg || typeof msg.type !== "string") return;
+
+      if (msg.type === "error") {
+        if (state.screen === "lobby") setOnlineStatus(msg.message, true);
+        else if (state.screen === "waiting") setWaitingError(msg.message);
+        else alert(msg.message);
+        return;
+      }
+
+      if (msg.type === "left_room" || msg.type === "kicked") {
+        clearOnlineSession();
+        state.onlineRoom = null;
+        state.mySeatId = null;
+        state.myToken = null;
+        state.screen = "lobby";
+        $("gameOverModal").classList.add("hidden");
+        setOnlineStatus(msg.type === "kicked" ? msg.message : "", msg.type === "kicked");
+        renderApp();
+        return;
+      }
+
+      if (msg.type === "joined_room") {
+        state.mode = "online";
+        state.mySeatId = msg.seatId;
+        state.myToken = msg.token;
+        applyOnlineRoomState(msg.room);
+        saveOnlineSession();
+        return;
+      }
+
+      if (msg.type === "room_state") {
+        applyOnlineRoomState(msg.room);
+      }
+    }
+
+    function applyOnlineRoomState(room) {
+      state.onlineRoom = room;
+      state.mySeatId = room.mySeatId;
+      state.round = room.round;
+      state.players = room.seats.map((s, idx) => ({
+        id: idx,
+        seatId: s.id,
+        name: s.name,
+        isBot: s.isBot,
+        personality: s.personality,
+        connected: s.connected,
+        hasLocked: s.hasLocked,
+        coins: s.coins,
+        score: s.score,
+        history: s.history || []
+      }));
+      state.currentTurnIdx = Math.max(0, state.players.findIndex(p => p.seatId === state.mySeatId));
+      state.lastResolution = room.lastResolution || null;
+      state.endResult = room.endResult || null;
+
+      setOnlineStatus("");
+      setWaitingError("");
+
+      if (room.status === "waiting") {
+        state.screen = "waiting";
+        state.phase = "betting";
+        $("gameOverModal").classList.add("hidden");
+        $("reopenBanner").classList.add("hidden");
+        renderApp();
+        return;
+      }
+
+      state.screen = "game";
+      state.phase = room.status; // "betting" | "revealed" | "ended"
+
+      if (room.status === "betting") {
+        $("gameOverModal").classList.add("hidden");
+        $("reopenBanner").classList.add("hidden");
+        state.lastOnlineSoundKey = "";
+      } else {
+        const soundKey = `${room.round}:${room.status}`;
+        if (state.lastOnlineSoundKey !== soundKey) {
+          state.lastOnlineSoundKey = soundKey;
+          if (room.status === "ended") {
+            soundFX.victory();
+          } else if (room.status === "revealed" && room.lastResolution) {
+            const res = room.lastResolution;
+            const myIdx = state.currentTurnIdx;
+            if (res.allZero) soundFX.lock();
+            else if (res.clashedLosers.includes(myIdx)) soundFX.revealClash();
+            else if (res.winners.includes(myIdx) && res.winners.length === 1) soundFX.revealWin();
+            else soundFX.revealTie();
+          }
+        }
+      }
+
+      renderApp();
+      if (room.status === "ended") {
+        renderGameOverModal();
+      }
+    }
+
+    function initDraftConfigs() {
+      const prev = state.draftConfigs;
+      const list = [];
+      for (let i = 0; i < state.playerCount; i++) {
+        const old = prev[i];
+        const isHuman = state.mode === "local" ? true : i === 0;
+        const personality = old && old.personality
+          ? old.personality
+          : PERSONALITY_ORDER[(i - 1 + PERSONALITY_ORDER.length) % PERSONALITY_ORDER.length];
+        const defaultName = isHuman
+          ? (state.mode === "local" ? `Người chơi ${i + 1}` : "Bạn")
+          : PERSONALITIES[personality].defaultName;
+        let name = old ? old.name : defaultName;
+        if (state.mode === "local" && name === "Bạn") name = "Người chơi 1";
+        if (state.mode === "ai" && i === 0 && name === "Người chơi 1") name = "Bạn";
+        if (state.mode === "ai" && !isHuman && old && /^Người chơi \d+$/.test(name.trim())) {
+          name = defaultName;
+        }
+        list.push({ name, isBot: !isHuman, personality });
+      }
+      state.draftConfigs = list;
+    }
+
+    function populateWaitingBotSelect() {
+      const sel = $("waitingBotSelect");
+      if (!sel || sel.options.length > 0) return;
+      PERSONALITY_ORDER.forEach(pKey => {
+        const pInfo = PERSONALITIES[pKey];
+        const opt = document.createElement("option");
+        opt.value = pKey;
+        opt.textContent = `${pInfo.defaultName} (${pInfo.label})`;
+        sel.appendChild(opt);
+      });
+    }
+
+    function renderLobby() {
+      document.querySelectorAll("#modeGroup .seg-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.mode === state.mode);
+      });
+      document.querySelectorAll("#countGroup .seg-btn").forEach(btn => {
+        btn.classList.toggle("active", Number(btn.dataset.count) === state.playerCount);
+      });
+
+      const isOnline = state.mode === "online";
+      $("offlineLobbyBox").classList.toggle("hidden", isOnline);
+      $("onlineLobbyBox").classList.toggle("hidden", !isOnline);
+      if (isOnline) return;
+
+      const listEl = $("playerSetupList");
+      listEl.innerHTML = "";
+      state.draftConfigs.forEach((cfg, idx) => {
+        const row = document.createElement("div");
+        row.className = "player-setup-row";
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.maxLength = 18;
+        input.value = cfg.name;
+        input.placeholder = `Người chơi ${idx + 1}`;
+        input.addEventListener("input", e => {
+          state.draftConfigs[idx].name = e.target.value;
+        });
+
+        row.appendChild(input);
+
+        if (!cfg.isBot) {
+          const badge = document.createElement("span");
+          badge.className = "role-badge role-human";
+          badge.textContent = state.mode === "ai" ? "Bạn" : `Người ${idx + 1}`;
+          row.appendChild(badge);
+        } else {
+          const select = document.createElement("select");
+          select.className = "bot-select";
+          select.title = PERSONALITIES[cfg.personality].desc;
+          select.setAttribute("aria-label", `Chọn tính cách cho bot ${idx + 1}`);
+          PERSONALITY_ORDER.forEach(pKey => {
+            const pInfo = PERSONALITIES[pKey];
+            const opt = document.createElement("option");
+            opt.value = pKey;
+            opt.textContent = `Bot • ${pInfo.label}`;
+            if (pKey === cfg.personality) opt.selected = true;
+            select.appendChild(opt);
+          });
+          select.addEventListener("change", e => {
+            const nextKey = e.target.value;
+            state.draftConfigs[idx].personality = nextKey;
+            const curName = state.draftConfigs[idx].name.trim();
+            if (!curName || ALL_PRESET_BOT_NAMES.has(curName)) {
+              state.draftConfigs[idx].name = PERSONALITIES[nextKey].defaultName;
+            }
+            renderLobby();
+          });
+          row.appendChild(select);
+        }
+
+        listEl.appendChild(row);
+      });
+    }
+
+    function renderWaitingRoom() {
+      const room = state.onlineRoom;
+      if (!room) return;
+      populateWaitingBotSelect();
+
+      $("waitingRoomCode").textContent = room.code;
+      $("waitingSeatCount").textContent = room.seats.length;
+
+      const isHost = room.hostId === state.mySeatId;
+      $("waitingHostControls").classList.toggle("hidden", !isHost);
+      $("waitingGuestHint").classList.toggle("hidden", isHost);
+      $("waitingBotControls").classList.toggle("hidden", room.seats.length >= 5);
+      $("btnOnlineStart").disabled = room.seats.length < 3 || room.seats.length > 5;
+      $("btnOnlineStart").textContent = room.seats.length < 3
+        ? `Cần thêm ít nhất ${3 - room.seats.length} người nữa...`
+        : `Bắt đầu ván đấu (${room.seats.length} người) →`;
+
+      const listEl = $("waitingSeatList");
+      listEl.innerHTML = "";
+      room.seats.forEach(seat => {
+        const row = document.createElement("div");
+        row.className = "seat-row";
+
+        const left = document.createElement("div");
+        left.className = "seat-left";
+
+        const dot = document.createElement("span");
+        dot.className = `conn-dot ${seat.connected ? "on" : "off"}`;
+        left.appendChild(dot);
+
+        const nameSpan = document.createElement("strong");
+        nameSpan.textContent = seat.name + (seat.id === state.mySeatId ? " (Bạn)" : "");
+        left.appendChild(nameSpan);
+
+        const right = document.createElement("div");
+        right.style.display = "flex";
+        right.style.alignItems = "center";
+        right.style.gap = "8px";
+
+        const badge = document.createElement("span");
+        if (seat.id === room.hostId) {
+          badge.className = "role-badge role-human";
+          badge.textContent = "👑 Chủ phòng";
+        } else if (seat.isBot) {
+          badge.className = "role-badge role-bot";
+          badge.textContent = `Bot • ${PERSONALITIES[seat.personality].label}`;
+        } else {
+          badge.className = "role-badge";
+          badge.style.background = "rgba(148, 163, 184, 0.14)";
+          badge.textContent = seat.connected ? "Sẵn sàng" : "Mất kết nối";
+        }
+        right.appendChild(badge);
+
+        if (isHost && seat.id !== state.mySeatId) {
+          const rmBtn = document.createElement("button");
+          rmBtn.type = "button";
+          rmBtn.className = "btn-danger-sm";
+          rmBtn.textContent = "✕";
+          rmBtn.title = "Mời ra khỏi phòng";
+          rmBtn.addEventListener("click", () => {
+            onlineClient.send({ type: "remove_seat", seatId: seat.id }).catch(e => setWaitingError(e.message));
+          });
+          right.appendChild(rmBtn);
+        }
+
+        row.appendChild(left);
+        row.appendChild(right);
+        listEl.appendChild(row);
+      });
+    }
+
+    function startNewMatch(fromConfigs = state.draftConfigs) {
+      state.players = createPlayers(fromConfigs);
+      state.round = 1;
+      state.pendingBets = new Array(state.players.length).fill(null);
+      state.lastResolution = null;
+      state.endResult = null;
+      state.screen = "game";
+      $("reopenBanner").classList.add("hidden");
+      $("gameOverModal").classList.add("hidden");
+      beginRound();
+    }
+
+    function beginRound() {
+      state.pendingBets = new Array(state.players.length).fill(null);
+      state.lastResolution = null;
+      $("betNumberInput").value = "0";
+      $("betRangeInput").value = "0";
+
+      if (state.mode === "ai") {
+        for (let i = 1; i < state.players.length; i++) {
+          state.pendingBets[i] = computeBotBet(i, state.players, state.round);
+        }
+        state.currentTurnIdx = 0;
+        state.phase = "betting";
+      } else {
+        state.currentTurnIdx = 0;
+        state.phase = "curtain";
+      }
+      renderApp();
+    }
+
+    function lockCurrentTurnBet() {
+      const p = state.players[state.currentTurnIdx];
+      if (!p) return;
+      const raw = Number($("betNumberInput").value);
+      const bet = Math.max(0, Math.min(p.coins, Number.isFinite(raw) ? Math.floor(raw) : 0));
+
+      $("betNumberInput").value = "0";
+      $("betRangeInput").value = "0";
+      soundFX.lock();
+
+      if (state.mode === "online") {
+        $("btnLockBet").disabled = true;
+        onlineClient.send({ type: "submit_bet", bet })
+          .catch(err => alert(err.message))
+          .finally(() => { $("btnLockBet").disabled = false; });
+        return;
+      }
+
+      state.pendingBets[state.currentTurnIdx] = bet;
+
+      if (state.mode === "ai") {
+        finalizeRound();
+        return;
+      }
+
+      if (state.currentTurnIdx + 1 < state.players.length) {
+        state.currentTurnIdx += 1;
+        state.phase = "curtain";
+        renderApp();
+      } else {
+        finalizeRound();
+      }
+    }
+
+    function finalizeRound() {
+      const res = resolveRound(state.players, state.pendingBets);
+      state.lastResolution = res;
+      const endCheck = checkGameEnd(state.players);
+
+      if (endCheck.ended) {
+        state.phase = "ended";
+        state.endResult = endCheck;
+        soundFX.victory();
+      } else {
+        state.phase = "revealed";
+        if (res.allZero) soundFX.lock();
+        else if (res.clashedLosers.length > 0 && res.winners.length > 1) soundFX.revealTie();
+        else if (res.winners.length === 1 && !res.clashedLosers.includes(0)) soundFX.revealWin();
+        else if (res.clashedLosers.includes(0)) soundFX.revealClash();
+        else soundFX.revealTie();
+      }
+
+      renderApp();
+      if (endCheck.ended) {
+        renderGameOverModal();
+      }
+    }
+
+    function renderApp() {
+      const inLobby = state.screen === "lobby";
+      const inWaiting = state.screen === "waiting";
+      const inGame = state.screen === "game";
+
+      $("lobbyScreen").classList.toggle("hidden", !inLobby);
+      $("onlineWaitingScreen").classList.toggle("hidden", !inWaiting);
+      $("gameScreen").classList.toggle("hidden", !inGame);
+
+      const showRoomBadge = state.mode === "online" && state.onlineRoom && !inLobby;
+      $("hdrRoomBadge").classList.toggle("hidden", !showRoomBadge);
+      if (showRoomBadge) $("hdrRoomCode").textContent = state.onlineRoom.code;
+
+      $("hdrRoundBadge").classList.toggle("hidden", !inGame);
+      $("hdrGoalBadge").classList.toggle("hidden", !inGame);
+      $("btnResetToLobby").classList.toggle("hidden", !inGame);
+      $("btnResetToLobby").textContent = state.mode === "online" ? "← Rời phòng" : "↺ Ván mới";
+
+      if (inLobby) {
+        renderLobby();
+        return;
+      }
+      if (inWaiting) {
+        renderWaitingRoom();
+        return;
+      }
+
+      $("hdrRoundNum").textContent = state.round;
+      renderPlayerCards();
+      renderActionPanel();
+      renderHistoryTable();
+    }
+
+    function renderPlayerCards() {
+      const grid = $("playersGrid");
+      grid.innerHTML = "";
+      const maxScore = Math.max(...state.players.map(p => p.score));
+      const showReveal = state.phase === "revealed" || state.phase === "ended";
+      const res = state.lastResolution;
+
+      state.players.forEach((p, idx) => {
+        const card = document.createElement("article");
+        const isMe = state.mode === "online"
+          ? p.seatId === state.mySeatId
+          : (!p.isBot && state.mode === "ai");
+        const isWinner = state.endResult && state.endResult.winners.includes(idx);
+        const outcome = showReveal && res ? res.outcomes[idx] : "";
+
+        card.className = [
+          "p-card",
+          isMe ? "is-human" : "",
+          p.score === maxScore && p.score > 0 ? "is-leader" : "",
+          isWinner ? "is-winner" : "",
+          outcome ? `outcome-${outcome}` : ""
+        ].filter(Boolean).join(" ");
+
+        const head = document.createElement("div");
+        head.className = "p-head";
+        const nameEl = document.createElement("div");
+        nameEl.className = "p-name";
+        nameEl.textContent = p.name;
+
+        const tag = document.createElement("span");
+        tag.className = `p-tag ${p.isBot ? "role-bot" : "role-human"}`;
+        if (isWinner) {
+          tag.className = "p-tag";
+          tag.style.background = "var(--emerald-dim)";
+          tag.style.color = "var(--emerald)";
+          tag.textContent = "👑 Thắng";
+        } else if (p.isBot) {
+          tag.textContent = PERSONALITIES[p.personality].label;
+        } else if (state.mode === "online") {
+          tag.textContent = isMe ? "Bạn" : (p.connected ? "Online" : "Offline");
+          if (!p.connected) {
+            tag.style.background = "rgba(148,163,184,0.12)";
+            tag.style.color = "var(--text-dim)";
+          }
+        } else {
+          tag.textContent = state.mode === "ai" ? "Bạn" : "Người chơi";
+        }
+        head.appendChild(nameEl);
+        head.appendChild(tag);
+
+        const stats = document.createElement("div");
+        stats.className = "p-stats";
+
+        const scoreBox = document.createElement("div");
+        scoreBox.className = "stat-box";
+        scoreBox.innerHTML = `<div class="stat-label">Điểm</div>`;
+        const scoreVal = document.createElement("div");
+        scoreVal.className = `stat-val tabular ${p.score < 0 ? "neg" : p.score >= TARGET_SCORE ? "win" : ""}`;
+        scoreVal.textContent = p.score;
+        scoreBox.appendChild(scoreVal);
+
+        const coinBox = document.createElement("div");
+        coinBox.className = "stat-box";
+        coinBox.innerHTML = `<div class="stat-label">Xu còn lại</div>`;
+        const coinVal = document.createElement("div");
+        coinVal.className = "stat-val tabular gold";
+        coinVal.textContent = p.coins;
+        coinBox.appendChild(coinVal);
+
+        stats.appendChild(scoreBox);
+        stats.appendChild(coinBox);
+
+        const segs = document.createElement("div");
+        segs.className = "score-segs";
+        const clamped = Math.max(0, Math.min(TARGET_SCORE, p.score));
+        for (let s = 1; s <= TARGET_SCORE; s++) {
+          const seg = document.createElement("div");
+          seg.className = "score-seg";
+          if (s <= clamped) {
+            seg.classList.add(clamped >= 6 && clamped < 9 ? "warn" : "filled");
+          }
+          segs.appendChild(seg);
+        }
+
+        const coinTrack = document.createElement("div");
+        coinTrack.className = "coin-bar-track";
+        const coinFill = document.createElement("div");
+        coinFill.className = "coin-bar-fill";
+        coinFill.style.width = `${Math.max(0, Math.min(100, p.coins))}%`;
+        coinTrack.appendChild(coinFill);
+
+        const reveal = document.createElement("div");
+        reveal.className = "p-reveal";
+        if (showReveal && res) {
+          reveal.classList.add("reveal-anim");
+          const b = res.bets[idx];
+          const d = res.deltas[idx];
+          const left = document.createElement("span");
+          left.innerHTML = `Cược: <strong class="tabular">${b}</strong> xu`;
+
+          const right = document.createElement("span");
+          right.className = "delta-pill tabular " + (
+            d === 3 ? "delta-plus3" :
+            d === 1 ? "delta-plus1" :
+            d === -1 ? "delta-minus1" : "delta-zero"
+          );
+          right.textContent = d > 0 ? `+${d}` : `${d}`;
+          reveal.appendChild(left);
+          reveal.appendChild(right);
+        } else if (state.phase === "curtain" || state.phase === "betting") {
+          const placed = state.mode === "online"
+            ? Boolean(p.hasLocked)
+            : state.pendingBets[idx] !== null;
+          reveal.innerHTML = `<span style="color: var(--text-muted);">${
+            placed
+              ? "🔒 Đã chốt cược kín"
+              : (p.isBot && state.mode === "online"
+                  ? "🤖 Đang chờ người chơi..."
+                  : (idx === state.currentTurnIdx && state.phase === "betting" ? "⏳ Đang chọn cược..." : "⏳ Đang chờ..."))
+          }</span>`;
+        }
+
+        card.appendChild(head);
+        card.appendChild(stats);
+        card.appendChild(segs);
+        card.appendChild(coinTrack);
+        card.appendChild(reveal);
+        grid.appendChild(card);
+      });
+    }
+
+    function renderActionPanel() {
+      const panel = $("actionPanel");
+      const betView = $("betInputView");
+      const curtainView = $("privacyCurtainView");
+      const lockedView = $("onlineLockedView");
+      const summaryView = $("roundSummaryView");
+
+      if (state.phase === "ended") {
+        panel.classList.add("hidden");
+        return;
+      }
+      panel.classList.remove("hidden");
+
+      const onlineLocked = state.mode === "online" && state.phase === "betting" &&
+        state.onlineRoom && state.onlineRoom.myLockedBet !== null;
+
+      betView.classList.toggle("hidden", state.phase !== "betting" || onlineLocked);
+      curtainView.classList.toggle("hidden", state.phase !== "curtain");
+      lockedView.classList.toggle("hidden", !onlineLocked);
+      summaryView.classList.toggle("hidden", state.phase !== "revealed");
+
+      if (onlineLocked) {
+        $("onlineLockedAmount").textContent = state.onlineRoom.myLockedBet;
+        const waitingHumans = state.players.filter(p => !p.isBot && !p.hasLocked).length;
+        $("onlineWaitingOthersText").textContent = waitingHumans > 0
+          ? `Đang chờ ${waitingHumans} người chơi nữa chốt cược...`
+          : "Đang xử lý kết quả...";
+        return;
+      }
+
+      if (state.phase === "curtain") {
+        const p = state.players[state.currentTurnIdx];
+        $("curtainPlayerName").textContent = p.name;
+        return;
+      }
+
+      if (state.phase === "betting") {
+        const p = state.players[state.currentTurnIdx];
+        if (!p) return;
+        $("betRoundLabel").textContent = state.round;
+        $("activePlayerName").textContent = p.name;
+        $("activePlayerCoins").textContent = p.coins;
+
+        const prog = $("passPlayProgress");
+        if (state.mode === "local") {
+          prog.classList.remove("hidden");
+          prog.textContent = `Người ${state.currentTurnIdx + 1}/${state.players.length}`;
+        } else {
+          prog.classList.add("hidden");
+        }
+
+        const numIn = $("betNumberInput");
+        const rangeIn = $("betRangeInput");
+        numIn.max = p.coins;
+        rangeIn.max = p.coins;
+        syncBetInputs(0);
+
+        const oppCoins = state.players.filter((_, i) => i !== state.currentTurnIdx).map(o => o.coins);
+        $("hintMaxOppCoins").textContent = Math.max(...oppCoins);
+
+        document.querySelectorAll("#chipsRow .chip-btn").forEach(btn => {
+          const c = btn.dataset.chip;
+          if (c === "half" || c === "all") {
+            btn.disabled = p.coins === 0;
+          } else {
+            btn.disabled = Number(c) > p.coins;
+          }
+        });
+        return;
+      }
+
+      if (state.phase === "revealed" && state.lastResolution) {
+        const res = state.lastResolution;
+        $("summaryTitle").textContent = `Kết quả Round ${state.round}`;
+        const parts = [];
+
+        if (res.allZero) {
+          parts.push("Tất cả đều cược 0 đồng — không ai ghi điểm.");
+        } else if (res.winners.length === 1) {
+          const w = state.players[res.winners[0]];
+          parts.push(`<strong style="color: var(--emerald);">${escapeHtml(w.name)}</strong> thắng cao nhất với <strong>${res.maxBet}</strong> xu (<strong class="tag-plus3">+3 điểm</strong>).`);
+        } else {
+          const names = res.winners.map(i => escapeHtml(state.players[i].name)).join(", ");
+          parts.push(`<strong style="color: var(--amber);">${names}</strong> đồng hạng nhất với <strong>${res.maxBet}</strong> xu (mỗi người <strong class="tag-plus1">+1 điểm</strong>).`);
+        }
+
+        if (res.clashedLosers.length > 0) {
+          const cNames = res.clashedLosers.map(i => `${escapeHtml(state.players[i].name)} (${res.bets[i]})`).join(", ");
+          parts.push(`Trùng cược nhóm thua: <strong style="color: var(--rose);">${cNames}</strong> bị <strong class="tag-minus1">-1 điểm</strong>.`);
+        }
+
+        $("summaryDetail").innerHTML = parts.join(" ");
+
+        const canAdvance = state.mode !== "online" ||
+          (state.onlineRoom && (state.onlineRoom.hostId === state.mySeatId || !state.onlineRoom.hostOnline));
+        $("btnNextRound").classList.toggle("hidden", !canAdvance);
+        $("summaryWaitHostMsg").classList.toggle("hidden", canAdvance);
+      }
+    }
+
+    function syncBetInputs(val) {
+      const p = state.players[state.currentTurnIdx];
+      if (!p) return;
+      const clamped = Math.max(0, Math.min(p.coins, Math.floor(Number(val) || 0)));
+      $("betNumberInput").value = clamped;
+      $("betRangeInput").value = clamped;
+      $("hintRemainingAfter").textContent = p.coins - clamped;
+    }
+
+    function renderHistoryTable() {
+      const roundsPlayed = state.players[0] ? state.players[0].history.length : 0;
+      const totalCols = Math.max(10, roundsPlayed + 1);
+
+      const thead = $("historyThead");
+      const trH = document.createElement("tr");
+      trH.innerHTML = `<th>Điểm</th><th>Người chơi</th><th>Xu còn lại</th>`;
+      for (let r = 1; r <= totalCols; r++) {
+        const th = document.createElement("th");
+        th.className = "tabular";
+        th.textContent = `R${r}`;
+        trH.appendChild(th);
+      }
+      thead.innerHTML = "";
+      thead.appendChild(trH);
+
+      const tbody = $("historyTbody");
+      tbody.innerHTML = "";
+      state.players.forEach((p, idx) => {
+        const tr = document.createElement("tr");
+        const isWinner = state.endResult && state.endResult.winners.includes(idx);
+
+        const tdScore = document.createElement("td");
+        tdScore.className = "col-score tabular";
+        if (p.score < 0) tdScore.style.color = "var(--rose)";
+        else if (isWinner) tdScore.style.color = "var(--emerald)";
+        tdScore.textContent = p.score;
+
+        const tdName = document.createElement("td");
+        tdName.className = `col-name ${isWinner ? "winner-cell" : ""}`;
+        tdName.textContent = p.name;
+
+        const tdCoins = document.createElement("td");
+        tdCoins.className = "col-coins tabular";
+        tdCoins.textContent = p.coins;
+
+        tr.appendChild(tdScore);
+        tr.appendChild(tdName);
+        tr.appendChild(tdCoins);
+
+        for (let r = 0; r < totalCols; r++) {
+          const td = document.createElement("td");
+          td.className = "tabular";
+          const entry = p.history[r];
+          if (entry) {
+            td.classList.add(`cell-${entry.outcome}`);
+            const deltaText = entry.delta > 0 ? `+${entry.delta}` : entry.delta < 0 ? `${entry.delta}` : "";
+            td.innerHTML = `${entry.bet}${deltaText ? `<span class="cell-delta-sub">${deltaText}</span>` : ""}`;
+            td.title = `Round ${r + 1}: Cược ${entry.bet} xu (${entry.delta > 0 ? "+" + entry.delta : entry.delta} điểm)`;
+          } else {
+            td.textContent = "";
+          }
+          tr.appendChild(td);
+        }
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderGameOverModal() {
+      const end = state.endResult;
+      if (!end) return;
+
+      const winnerNames = end.winners.map(i => state.players[i].name);
+      $("gameOverTitle").textContent = end.isDraw ? "🤝 Ván đấu hòa!" : `🏆 ${winnerNames[0]} chiến thắng!`;
+      $("gameOverSubtitle").textContent = end.reason === "target_reached"
+        ? `Đạt mốc ${TARGET_SCORE}+ điểm sau ${state.round} round.`
+        : `Tất cả người chơi đã hết xu (Luật 15: không ai có thể kiếm thêm điểm) — xét điểm cao nhất sau ${state.round} round.`;
+
+      $("reopenBannerTitle").textContent = $("gameOverTitle").textContent;
+      $("reopenBannerSub").textContent = $("gameOverSubtitle").textContent;
+
+      const sorted = state.players
+        .map((p, idx) => ({ p, idx }))
+        .sort((a, b) => b.p.score - a.p.score || b.p.coins - a.p.coins);
+
+      const listEl = $("standingsList");
+      listEl.innerHTML = "";
+      sorted.forEach((item, rank) => {
+        const row = document.createElement("div");
+        const isTop = end.winners.includes(item.idx);
+        row.className = `standing-row ${isTop ? "top" : ""}`;
+        row.innerHTML = `
+          <div>
+            <strong class="tabular">#${rank + 1}</strong> &nbsp;
+            <strong>${escapeHtml(item.p.name)}</strong>
+          </div>
+          <div class="tabular" style="font-size: 13.5px;">
+            <strong style="color: ${item.p.score < 0 ? "var(--rose)" : isTop ? "var(--emerald)" : "var(--text)"};">${item.p.score} điểm</strong>
+            <span style="color: var(--text-muted);"> • ${item.p.coins} xu</span>
+          </div>
+        `;
+        listEl.appendChild(row);
+      });
+
+      let maxSingleBet = 0;
+      let maxBetPlayer = "-";
+      let totalClashes = 0;
+      state.players.forEach(p => {
+        p.history.forEach(h => {
+          if (h.bet > maxSingleBet) {
+            maxSingleBet = h.bet;
+            maxBetPlayer = p.name;
+          }
+          if (h.outcome === "lose_clash") totalClashes += 1;
+        });
+      });
+
+      $("highlightsBox").innerHTML = `
+        <div class="hi-item">Cú bet lớn nhất<strong>${maxSingleBet} xu (${escapeHtml(maxBetPlayer)})</strong></div>
+        <div class="hi-item">Số lần bị trừ -1<strong>${totalClashes} lượt va chạm</strong></div>
+      `;
+
+      const isOnline = state.mode === "online";
+      const isHost = !isOnline || (state.onlineRoom && state.onlineRoom.hostId === state.mySeatId);
+      $("btnRematch").classList.toggle("hidden", !isHost);
+      $("btnQuickRematchTop").classList.toggle("hidden", !isHost);
+      $("gameOverWaitMsg").classList.toggle("hidden", isHost);
+      $("btnBackLobby").textContent = isOnline ? (isHost ? "Về phòng chờ" : "Rời phòng") : "Về cài đặt";
+
+      $("gameOverModal").classList.remove("hidden");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function leaveOnlineToLobby() {
+      clearOnlineSession();
+      onlineClient.send({ type: "leave_room" }).catch(() => {});
+      onlineClient.close();
+      state.onlineRoom = null;
+      state.mySeatId = null;
+      state.myToken = null;
+      state.screen = "lobby";
+      $("gameOverModal").classList.add("hidden");
+      renderApp();
+    }
+
+    // === EVENT WIRING ===
+    document.querySelectorAll("#modeGroup .seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.mode = btn.dataset.mode;
+        if (state.mode !== "online") initDraftConfigs();
+        renderLobby();
+      });
+    });
+
+    document.querySelectorAll("#countGroup .seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.playerCount = Number(btn.dataset.count);
+        initDraftConfigs();
+        renderLobby();
+      });
+    });
+
+    $("btnStartGame").addEventListener("click", () => startNewMatch());
+
+    $("btnCreateRoom").addEventListener("click", async () => {
+      const name = $("onlineNameInput").value.trim() || "Chủ phòng";
+      setOnlineStatus("Đang tạo phòng...");
+      try {
+        await onlineClient.send({ type: "create_room", name });
+      } catch (err) {
+        setOnlineStatus(err.message, true);
+      }
+    });
+
+    $("btnJoinRoom").addEventListener("click", async () => {
+      const code = $("onlineRoomCodeInput").value.trim().toUpperCase();
+      const name = $("onlineNameInput").value.trim() || "Người chơi";
+      if (!code) {
+        setOnlineStatus("Vui lòng nhập mã phòng (4 ký tự).", true);
+        return;
+      }
+      setOnlineStatus(`Đang vào phòng ${code}...`);
+      try {
+        const saved = loadOnlineSession();
+        const token = saved && saved.roomCode === code ? saved.token : undefined;
+        await onlineClient.send({ type: "join_room", code, name, token });
+      } catch (err) {
+        setOnlineStatus(err.message, true);
+      }
+    });
+
+    $("onlineRoomCodeInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") $("btnJoinRoom").click();
+    });
+
+    $("btnCopyInvite").addEventListener("click", async () => {
+      if (!state.onlineRoom) return;
+      const url = new URL(window.location.href);
+      url.searchParams.set("room", state.onlineRoom.code);
+      const wsCustom = ($("onlineServerUrlInput").value || "").trim();
+      if (wsCustom && wsCustom !== defaultWsUrl()) {
+        url.searchParams.set("server", wsCustom);
+      }
+      try {
+        await navigator.clipboard.writeText(url.toString());
+        $("btnCopyInvite").textContent = "✓ Đã copy link!";
+        setTimeout(() => { $("btnCopyInvite").textContent = "📋 Copy link mời"; }, 1800);
+      } catch {
+        prompt("Copy link mời này gửi bạn bè:", url.toString());
+      }
+    });
+
+    $("btnAddBot").addEventListener("click", () => {
+      const personality = $("waitingBotSelect").value || "balanced";
+      onlineClient.send({ type: "add_bot", personality }).catch(e => setWaitingError(e.message));
+    });
+
+    $("btnOnlineStart").addEventListener("click", () => {
+      onlineClient.send({ type: "start_game" }).catch(e => setWaitingError(e.message));
+    });
+
+    $("btnLeaveRoom").addEventListener("click", leaveOnlineToLobby);
+
+    $("betNumberInput").addEventListener("input", e => {
+      const p = state.players[state.currentTurnIdx];
+      if (!p) return;
+      const val = e.target.value === "" ? 0 : Number(e.target.value);
+      const clamped = Math.max(0, Math.min(p.coins, Math.floor(val || 0)));
+      $("betRangeInput").value = clamped;
+      $("hintRemainingAfter").textContent = p.coins - clamped;
+    });
+
+    $("betNumberInput").addEventListener("blur", e => syncBetInputs(e.target.value));
+    $("betRangeInput").addEventListener("input", e => syncBetInputs(e.target.value));
+
+    document.querySelectorAll("#chipsRow .chip-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const p = state.players[state.currentTurnIdx];
+        if (!p) return;
+        const c = btn.dataset.chip;
+        let val = 0;
+        if (c === "half") val = Math.floor(p.coins / 2);
+        else if (c === "all") val = p.coins;
+        else val = Number(c);
+        syncBetInputs(val);
+      });
+    });
+
+    $("btnLockBet").addEventListener("click", lockCurrentTurnBet);
+
+    $("btnRevealTurn").addEventListener("click", () => {
+      state.phase = "betting";
+      renderApp();
+    });
+
+    $("btnNextRound").addEventListener("click", () => {
+      if (state.mode === "online") {
+        onlineClient.send({ type: "next_round" }).catch(err => alert(err.message));
+        return;
+      }
+      state.round += 1;
+      beginRound();
+    });
+
+    $("btnResetToLobby").addEventListener("click", () => {
+      if (state.mode === "online") {
+        leaveOnlineToLobby();
+        return;
+      }
+      state.screen = "lobby";
+      $("gameOverModal").classList.add("hidden");
+      renderApp();
+    });
+
+    $("btnSound").addEventListener("click", () => {
+      const on = soundFX.toggle();
+      $("btnSound").textContent = on ? "🔊 Âm thanh: Bật" : "🔇 Âm thanh: Tắt";
+      $("btnSound").setAttribute("aria-pressed", String(on));
+    });
+
+    $("btnRules").addEventListener("click", () => $("rulesModal").classList.remove("hidden"));
+    $("btnCloseRules").addEventListener("click", () => $("rulesModal").classList.add("hidden"));
+    $("btnOkRules").addEventListener("click", () => $("rulesModal").classList.add("hidden"));
+    $("rulesModal").addEventListener("click", e => {
+      if (e.target === $("rulesModal")) $("rulesModal").classList.add("hidden");
+    });
+
+    $("btnRematch").addEventListener("click", () => {
+      if (state.mode === "online") {
+        onlineClient.send({ type: "rematch" }).catch(err => alert(err.message));
+        return;
+      }
+      startNewMatch();
+    });
+    $("btnQuickRematchTop").addEventListener("click", () => {
+      if (state.mode === "online") {
+        onlineClient.send({ type: "rematch" }).catch(err => alert(err.message));
+        return;
+      }
+      startNewMatch();
+    });
+    $("btnBackLobby").addEventListener("click", () => {
+      if (state.mode === "online") {
+        const isHost = state.onlineRoom && state.onlineRoom.hostId === state.mySeatId;
+        if (isHost) {
+          onlineClient.send({ type: "back_to_waiting" }).catch(err => alert(err.message));
+        } else {
+          leaveOnlineToLobby();
+        }
+        return;
+      }
+      $("gameOverModal").classList.add("hidden");
+      state.screen = "lobby";
+      renderApp();
+    });
+    $("btnMinimizeModal").addEventListener("click", () => {
+      $("gameOverModal").classList.add("hidden");
+      $("reopenBanner").classList.remove("hidden");
+    });
+    $("btnReopenSummary").addEventListener("click", () => {
+      $("gameOverModal").classList.remove("hidden");
+    });
+
+    document.addEventListener("keydown", e => {
+      if (state.screen !== "game") return;
+      if (!$("rulesModal").classList.contains("hidden") || !$("gameOverModal").classList.contains("hidden")) {
+        if (e.key === "Escape") $("rulesModal").classList.add("hidden");
+        return;
+      }
+      const onlineLocked = state.mode === "online" && state.onlineRoom && state.onlineRoom.myLockedBet !== null;
+      if (e.key === "Enter" && state.phase === "betting" && !onlineLocked) {
+        e.preventDefault();
+        lockCurrentTurnBet();
+      } else if ((e.key === "Enter" || e.key === " ") && state.phase === "revealed") {
+        if (state.mode === "online" && $("btnNextRound").classList.contains("hidden")) return;
+        e.preventDefault();
+        $("btnNextRound").click();
+      } else if (e.key === "Enter" && state.phase === "curtain") {
+        e.preventDefault();
+        $("btnRevealTurn").click();
+      }
+    });
+
+    // Boot
+    (function boot() {
+      $("onlineServerUrlInput").value = defaultWsUrl();
+      const params = new URLSearchParams(window.location.search);
+      const roomParam = (params.get("room") || "").trim().toUpperCase();
+      const saved = loadOnlineSession();
+
+      if (saved && saved.name) {
+        $("onlineNameInput").value = saved.name;
+      }
+      if (roomParam) {
+        state.mode = "online";
+        $("onlineRoomCodeInput").value = roomParam;
+      }
+
+      initDraftConfigs();
+      renderApp();
+
+      // Seamless auto-reconnect if session exists and matches URL room (or no specific room override)
+      if (saved && saved.roomCode && saved.token && (!roomParam || roomParam === saved.roomCode)) {
+        state.mode = "online";
+        $("onlineRoomCodeInput").value = saved.roomCode;
+        if (saved.serverUrl) $("onlineServerUrlInput").value = saved.serverUrl;
+        renderApp();
+        onlineClient.send({
+          type: "join_room",
+          code: saved.roomCode,
+          name: saved.name || "Người chơi",
+          token: saved.token
+        }).catch(() => {
+          clearOnlineSession();
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
