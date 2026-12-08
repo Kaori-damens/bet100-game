@@ -146,6 +146,7 @@
       border: none;
       color: inherit;
       background: none;
+      touch-action: manipulation;
       transition: transform 0.14s cubic-bezier(0.2, 0.9, 0.3, 1.2), box-shadow 0.18s ease, border-color 0.18s ease, background-color 0.18s ease, opacity 0.15s ease;
     }
     button:active:not(:disabled) { transform: translateY(1px) scale(0.985); }
@@ -1373,8 +1374,112 @@
       border: 1px solid rgba(255, 190, 46, 0.5);
       color: var(--gold-hi);
     }
+    .conn-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 13px;
+      margin-bottom: 12px;
+      border-radius: 4px 14px 4px 14px;
+      background: rgba(255, 190, 46, 0.16);
+      border: 1.5px solid var(--gold);
+      color: var(--gold-hi);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 0 18px rgba(255, 190, 46, 0.22);
+    }
+    .conn-banner.is-error {
+      background: var(--rose-dim);
+      border-color: var(--crimson);
+      color: #ffc2d1;
+    }
     @media (max-width: 640px) {
       .seg-group.cols-3 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .app-shell { padding: 10px 10px 28px; }
+      .topbar {
+        padding: 10px 12px;
+        gap: 8px;
+        margin-bottom: 10px;
+        border-radius: 5px 16px 5px 16px;
+      }
+      .brand { gap: 9px; }
+      .brand-icon { width: 34px; height: 32px; font-size: 14px; border-radius: 4px 11px 4px 11px; }
+      .brand-title { font-size: 15.5px; }
+      .brand-sub { display: none; }
+      .topbar-meta { width: 100%; justify-content: flex-start; gap: 6px; }
+      .el-pill { padding: 4px 8px; font-size: 10.5px; }
+      .pill { padding: 4px 9px; font-size: 11px; }
+      .btn-ghost { padding: 5px 9px; font-size: 11.5px; }
+
+      .panel { padding: 13px; border-radius: 5px 16px 5px 16px; }
+      .panel-title { font-size: 15px; margin-bottom: 10px; }
+
+      input[type="text"], input[type="number"] { font-size: 16px; padding: 9px 11px; }
+
+      /* 2-column Zero-Scroll Combat HUD */
+      .players-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+      .p-card {
+        padding: 8px 9px;
+        gap: 6px;
+        border-radius: 5px 14px 5px 14px;
+      }
+      .p-card:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+      }
+      .p-name { font-size: 13.5px; }
+      .p-tag { font-size: 9.5px; padding: 2px 6px; }
+      .p-stats { gap: 5px; }
+      .stat-box { padding: 4px 7px; border-radius: 4px 9px 4px 9px; }
+      .stat-label { font-size: 9px; margin-bottom: 1px; }
+      .stat-val { font-size: 17px; }
+      .meter-wrap { gap: 3px; }
+      .meter-head { font-size: 9px; }
+      .meter-lv { font-size: 10.5px; }
+      .super-meter { height: 9px; }
+      .coin-bar-track { height: 3px; }
+      .p-reveal { min-height: 26px; padding: 4px 7px; font-size: 11px; }
+      .delta-pill { font-size: 10px; padding: 1px 6px; }
+
+      /* Thumb-First 2-Row Betting Controls */
+      .action-panel { padding: 12px; margin-bottom: 12px; }
+      .bet-header { margin-bottom: 8px; }
+      .bet-controls {
+        grid-template-columns: 96px 1fr;
+        gap: 10px;
+      }
+      .bet-number-wrap { grid-column: 1; grid-row: 1; }
+      .bet-number-wrap input { font-size: 20px; padding: 8px 6px; }
+      #btnLockBet {
+        grid-column: 2;
+        grid-row: 1;
+        width: 100%;
+        padding: 11px 14px;
+        font-size: 15px;
+        transform: skewX(-5deg);
+      }
+      .beam-clash-wrap {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        padding: 24px 2px 4px;
+      }
+      .chips-row { gap: 6px; margin-top: 8px; }
+      .chip-btn { padding: 6px 10px; font-size: 12px; min-height: 34px; }
+      .tactical-hint { gap: 10px; font-size: 11.5px; margin-top: 8px; }
+      .desktop-only { display: none !important; }
+
+      .modal-card { padding: 16px; }
+      .summary-banner { padding: 12px 13px; gap: 10px; }
+      .summary-banner .btn-primary { width: 100%; transform: skewX(-5deg); }
+    }
+    @media (max-width: 420px) {
+      .highlights-box { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -1404,6 +1509,11 @@
         <button id="btnResetToLobby" class="btn-ghost hidden" type="button">↺ Ván mới</button>
       </div>
     </header>
+
+    <div id="connBanner" class="conn-banner hidden" role="status" aria-live="polite">
+      <span id="connBannerText">🔄 Đang tự nối lại phòng...</span>
+      <button id="btnReconnectNow" class="btn-secondary" type="button" style="padding: 5px 11px; font-size: 11.5px;">Nối lại ngay</button>
+    </div>
 
     <!-- LOBBY SCREEN -->
     <main id="lobbyScreen" class="lobby-grid">
@@ -1563,7 +1673,7 @@
 
           <div class="bet-controls">
             <div class="bet-number-wrap">
-              <input id="betNumberInput" class="tabular" type="number" min="0" max="100" step="1" value="0" autocomplete="off" aria-label="Số xu đặt cược" />
+              <input id="betNumberInput" class="tabular" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="100" step="1" value="0" autocomplete="off" aria-label="Số xu đặt cược" />
             </div>
             <div class="beam-clash-wrap" id="beamClashWrap" style="--pct: 0%;">
               <div class="beam-float-val" id="betFloatVal">0 XU</div>
@@ -1586,7 +1696,7 @@
           <div class="tactical-hint">
             <span>Xu sau cược: <strong class="tabular" id="hintRemainingAfter">100</strong> xu</span>
             <span>Đối thủ nhiều xu nhất: <strong class="tabular" id="hintMaxOppCoins">100</strong> xu</span>
-            <span>Nhấn <kbd style="padding: 1px 5px; border: 1px solid var(--border-strong); border-radius: 4px; font-size: 11px;">Enter</kbd> để chốt</span>
+            <span class="desktop-only">Nhấn <kbd style="padding: 1px 5px; border: 1px solid var(--border-strong); border-radius: 4px; font-size: 11px;">Enter</kbd> để chốt</span>
           </div>
         </div>
 
@@ -1760,6 +1870,8 @@
     // === UI STATE & CONTROLLER ===
     const ALL_PRESET_BOT_NAMES = new Set(Object.values(PERSONALITIES).map(p => p.defaultName));
     const SESSION_KEY = "bet100_online_session";
+    const SESSION_BACKUP_KEY = "bet100_online_session_backup";
+    const SESSION_BACKUP_TTL_MS = 2 * 60 * 60 * 1000;
     const PLAYER_NAME_KEY = "bet100_player_name";
 
     const state = {
@@ -1819,43 +1931,121 @@
       el.textContent = msg;
     }
 
+    function setConnBanner(msg, isError = false) {
+      const el = $("connBanner");
+      if (!msg) {
+        el.classList.add("hidden");
+        el.classList.remove("is-error");
+        return;
+      }
+      $("connBannerText").textContent = msg;
+      el.classList.toggle("is-error", isError);
+      el.classList.remove("hidden");
+    }
+
     function saveOnlineSession() {
       if (!state.onlineRoom || !state.myToken) return;
-      try {
-        sessionStorage.setItem(SESSION_KEY, JSON.stringify({
-          roomCode: state.onlineRoom.code,
-          token: state.myToken,
-          name: $("onlineNameInput").value.trim(),
-          serverUrl: $("onlineServerUrlInput").value.trim()
-        }));
-      } catch {}
+      const payload = {
+        roomCode: state.onlineRoom.code,
+        token: state.myToken,
+        name: $("onlineNameInput").value.trim(),
+        serverUrl: $("onlineServerUrlInput").value.trim(),
+        savedAt: Date.now()
+      };
+      try { sessionStorage.setItem(SESSION_KEY, JSON.stringify(payload)); } catch {}
+      try { localStorage.setItem(SESSION_BACKUP_KEY, JSON.stringify(payload)); } catch {}
     }
 
     function clearOnlineSession() {
       try { sessionStorage.removeItem(SESSION_KEY); } catch {}
+      try { localStorage.removeItem(SESSION_BACKUP_KEY); } catch {}
     }
 
     function loadOnlineSession() {
       try {
         const raw = sessionStorage.getItem(SESSION_KEY);
-        return raw ? JSON.parse(raw) : null;
-      } catch {
-        return null;
-      }
+        if (raw) return JSON.parse(raw);
+      } catch {}
+      try {
+        const rawBackup = localStorage.getItem(SESSION_BACKUP_KEY);
+        if (!rawBackup) return null;
+        const parsed = JSON.parse(rawBackup);
+        if (parsed && parsed.savedAt && Date.now() - parsed.savedAt < SESSION_BACKUP_TTL_MS) {
+          return parsed;
+        }
+        localStorage.removeItem(SESSION_BACKUP_KEY);
+      } catch {}
+      return null;
     }
 
-    // === WEBSOCKET CLIENT ===
+    // === WEBSOCKET CLIENT (Auto-Reconnect & Mobile Keepalive) ===
     const onlineClient = (() => {
       let ws = null;
       let activeUrl = "";
       let connectPromise = null;
+      let rejoinPromise = null;
+      let rejoinResolver = null;
+      let intentionalClose = false;
+      let reconnectTimer = null;
+      let reconnectAttempts = 0;
+      let heartbeatTimer = null;
+      let pongTimer = null;
+
+      function clearTimers() {
+        if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+        if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; }
+        if (pongTimer) { clearTimeout(pongTimer); pongTimer = null; }
+      }
+
+      function markAlive() {
+        if (pongTimer) {
+          clearTimeout(pongTimer);
+          pongTimer = null;
+        }
+      }
+
+      function startHeartbeat(sock) {
+        if (heartbeatTimer) clearInterval(heartbeatTimer);
+        heartbeatTimer = setInterval(() => {
+          if (ws !== sock || sock.readyState !== WebSocket.OPEN) return;
+          try { sock.send(JSON.stringify({ type: "ping" })); } catch {}
+          if (pongTimer) clearTimeout(pongTimer);
+          pongTimer = setTimeout(() => {
+            if (ws === sock) {
+              try { sock.close(4000, "Heartbeat timeout"); } catch {}
+            }
+          }, 6000);
+        }, 20000);
+      }
 
       function close() {
+        intentionalClose = true;
+        clearTimers();
+        rejoinPromise = null;
+        rejoinResolver = null;
         if (ws) {
           try { ws.close(1000, "Client closed"); } catch {}
         }
         ws = null;
         connectPromise = null;
+        setConnBanner("");
+      }
+
+      function shouldAutoReconnect() {
+        return state.mode === "online" && Boolean(state.onlineRoom) && Boolean(state.myToken) && state.screen !== "lobby";
+      }
+
+      function scheduleReconnect(immediate = false) {
+        if (intentionalClose || !shouldAutoReconnect()) return;
+        if (reconnectTimer) return;
+        const delays = [600, 1200, 2500, 4000, 5000];
+        const delay = immediate ? 50 : delays[Math.min(reconnectAttempts, delays.length - 1)];
+        reconnectAttempts += 1;
+        setConnBanner(`🔄 Đang tự nối lại phòng ${state.onlineRoom.code}...`);
+        reconnectTimer = setTimeout(() => {
+          reconnectTimer = null;
+          reconnectNow().catch(() => {});
+        }, delay);
       }
 
       function ensureConnected(url) {
@@ -1865,7 +2055,13 @@
         if (connectPromise && activeUrl === url) {
           return connectPromise;
         }
-        close();
+
+        intentionalClose = false;
+        if (ws) {
+          const old = ws;
+          ws = null;
+          try { old.close(1000, "Replacing socket"); } catch {}
+        }
         activeUrl = url;
 
         connectPromise = new Promise((resolve, reject) => {
@@ -1892,13 +2088,33 @@
             settled = true;
             clearTimeout(timer);
             ws = sock;
+            sock.__joined = false;
             connectPromise = null;
+            startHeartbeat(sock);
             resolve(sock);
           });
 
           sock.addEventListener("message", ev => {
+            markAlive();
             let msg;
             try { msg = JSON.parse(ev.data); } catch { return; }
+            if (msg.type === "pong") return;
+            if (msg.type === "joined_room" || msg.type === "room_state") {
+              sock.__joined = true;
+              reconnectAttempts = 0;
+              setConnBanner("");
+              if (rejoinResolver) {
+                const r = rejoinResolver;
+                rejoinResolver = null;
+                rejoinPromise = null;
+                r();
+              }
+            } else if (msg.type === "error" && rejoinResolver) {
+              const r = rejoinResolver;
+              rejoinResolver = null;
+              rejoinPromise = null;
+              r();
+            }
             handleServerMessage(msg);
           });
 
@@ -1912,24 +2128,101 @@
           });
 
           sock.addEventListener("close", () => {
-            if (ws === sock) ws = null;
-            connectPromise = null;
-            if (state.mode === "online" && state.screen !== "lobby") {
-              setWaitingError("Mất kết nối tới server. Hãy F5 hoặc vào lại phòng bằng mã phòng.");
+            if (ws === sock) {
+              ws = null;
+              if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; }
+              if (pongTimer) { clearTimeout(pongTimer); pongTimer = null; }
+              if (!intentionalClose && shouldAutoReconnect()) {
+                scheduleReconnect(false);
+              }
             }
+            connectPromise = null;
           });
         });
 
         return connectPromise;
       }
 
+      async function rejoinOnSocket(sock) {
+        if (sock.__joined) return;
+        if (rejoinPromise) return rejoinPromise;
+        if (!shouldAutoReconnect()) return;
+        rejoinPromise = new Promise(resolve => {
+          rejoinResolver = resolve;
+          const timeout = setTimeout(() => {
+            if (rejoinResolver === resolve) {
+              rejoinResolver = null;
+              rejoinPromise = null;
+              resolve();
+            }
+          }, 4000);
+          try {
+            sock.send(JSON.stringify({
+              type: "join_room",
+              code: state.onlineRoom.code,
+              name: $("onlineNameInput").value.trim() || "Người chơi",
+              token: state.myToken
+            }));
+          } catch {
+            clearTimeout(timeout);
+            rejoinResolver = null;
+            rejoinPromise = null;
+            resolve();
+          }
+        });
+        return rejoinPromise;
+      }
+
+      async function reconnectNow() {
+        if (!shouldAutoReconnect()) return;
+        if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+        const url = ($("onlineServerUrlInput").value || "").trim() || defaultWsUrl();
+        setConnBanner(`🔄 Đang tự nối lại phòng ${state.onlineRoom.code}...`);
+        try {
+          const sock = await ensureConnected(url);
+          await rejoinOnSocket(sock);
+        } catch {
+          scheduleReconnect(false);
+        }
+      }
+
+      function verifyOrReconnect() {
+        if (!shouldAutoReconnect()) return;
+        if (!ws || ws.readyState !== WebSocket.OPEN) {
+          reconnectNow().catch(() => {});
+          return;
+        }
+        try {
+          ws.send(JSON.stringify({ type: "ping" }));
+        } catch {
+          reconnectNow().catch(() => {});
+          return;
+        }
+        if (pongTimer) clearTimeout(pongTimer);
+        const probedSock = ws;
+        pongTimer = setTimeout(() => {
+          if (ws === probedSock) {
+            try { probedSock.close(4000, "Resume probe timeout"); } catch {}
+            ws = null;
+            reconnectNow().catch(() => {});
+          }
+        }, 2500);
+      }
+
       async function send(payload) {
         const url = ($("onlineServerUrlInput").value || "").trim() || defaultWsUrl();
         const sock = await ensureConnected(url);
+        const bypassJoin = payload && (payload.type === "create_room" || payload.type === "join_room" || payload.type === "ping");
+        if (!bypassJoin && !sock.__joined && shouldAutoReconnect()) {
+          await rejoinOnSocket(sock);
+        }
+        if (payload && (payload.type === "create_room" || payload.type === "join_room")) {
+          sock.__joined = true;
+        }
         sock.send(JSON.stringify(payload));
       }
 
-      return { send, close };
+      return { send, close, reconnectNow, verifyOrReconnect };
     })();
 
     function handleServerMessage(msg) {
@@ -3061,6 +3354,19 @@
         applyElementTheme(btn.dataset.el);
       });
     });
+
+    $("btnReconnectNow").addEventListener("click", () => {
+      onlineClient.reconnectNow();
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        onlineClient.verifyOrReconnect();
+      }
+    });
+    window.addEventListener("focus", () => onlineClient.verifyOrReconnect());
+    window.addEventListener("pageshow", () => onlineClient.verifyOrReconnect());
+    window.addEventListener("online", () => onlineClient.verifyOrReconnect());
 
     // Boot
     (function boot() {

@@ -548,10 +548,27 @@ function createServer() {
   }
 
   wss.on("connection", ws => {
-    ws.on("message", data => handleMessage(ws, data));
+    ws.isAlive = true;
+    ws.on("pong", () => { ws.isAlive = true; });
+    ws.on("message", data => {
+      ws.isAlive = true;
+      handleMessage(ws, data);
+    });
     ws.on("close", () => detachClient(ws, false));
     ws.on("error", () => detachClient(ws, false));
   });
+
+  const heartbeatTimer = setInterval(() => {
+    for (const ws of wss.clients) {
+      if (ws.isAlive === false) {
+        try { ws.terminate(); } catch {}
+        continue;
+      }
+      ws.isAlive = false;
+      try { ws.ping(); } catch {}
+    }
+  }, 25 * 1000);
+  if (typeof heartbeatTimer.unref === "function") heartbeatTimer.unref();
 
   const cleanupTimer = setInterval(() => {
     const now = Date.now();
@@ -563,6 +580,11 @@ function createServer() {
     }
   }, 5 * 60 * 1000);
   if (typeof cleanupTimer.unref === "function") cleanupTimer.unref();
+
+  wss.on("close", () => {
+    clearInterval(heartbeatTimer);
+    clearInterval(cleanupTimer);
+  });
 
   return { httpServer, wss, rooms };
 }
